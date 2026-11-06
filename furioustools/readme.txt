@@ -1,6 +1,6 @@
 === Furious Tools ===
 Contributors: aaroneff
-Stable tag: 1.0.20261001
+Stable tag: 1.0.20261106
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.2

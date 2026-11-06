@@ -178,6 +178,10 @@ class Plugin {
 		$target = $this->get_skiphomepage_target();
 		if ( ! $target ) return;
 
+		// The response depends on per-visitor state (cookie/referer), so the homepage must never be
+		// served from a full-page cache, or this code never runs and the cookie is never set/read
+		$this->prevent_page_caching();
+
 		if ( $this->options['skip_homepage_showonce'] ) {
 			$seen_before = isset( $_COOKIE['skiphomepage'] );
 			setcookie( 'skiphomepage', '1', time() + 30 * DAY_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
@@ -186,9 +190,16 @@ class Plugin {
 			if ( ! $seen_before || wp_get_referer() ) return;
 		}
 
-		nocache_headers();
 		wp_redirect( $target, 302, 'Furious Tools' );
 		exit;
+	}
+
+	private function prevent_page_caching() {
+		// Honored by WP-Optimize, WP Super Cache, W3 Total Cache, WP Rocket, and others
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) define( 'DONOTCACHEPAGE', true );
+		// LiteSpeed Cache
+		do_action( 'litespeed_control_set_nocache', 'Furious Tools: skip homepage' );
+		nocache_headers();
 	}
 
 	private function get_skiphomepage_target() {
