@@ -4,14 +4,10 @@ namespace FuriousTools;
 if (!defined('ABSPATH')) {exit;}
 
 class Settings {
-	public static $path = WP_PLUGIN_DIR . '/furioustools';
-	public static $url = WP_PLUGIN_URL . '/furioustools';
-
 	public static $defaults = [
 		'cleanup_wp_crud' => false,
 		'add_custom_crud' => false,
 		'custom_crud' => '',
-		'latest_jquery' => false,
 		'remove_jquery_migrate' => false,
 		'track_user_last_login' => false,
 		'search_slug' => false,
@@ -22,6 +18,7 @@ class Settings {
 		'style_outbound_links' => false,
 		'style_outbound_links_only_in_content' => false,
 		'snap_scrolling' => false,
+		'snap_scrolling_css_method' => false,
 		'snap_scrolling_force_full_pages' => false,
 		'snap_scrolling_offset_method' => 'scroll-padding',
 		'smooth_scrolling' => false,
@@ -36,6 +33,7 @@ class Settings {
 		'random_tagline_list' => '',
 		'hide_login_form' => false,
 		'hide_admin_bar' => false,
+		'hide_admin_bar_roles' => [],
 		'redirect_on_login' => false,
 		'redirect_on_login_target' => '',
 		'enable_error_logging' => false,
@@ -55,7 +53,6 @@ class Settings {
 				'cleanup_wp_crud' => ['type' => 'boolean'],
 				'add_custom_crud' => ['type' => 'boolean'],
 				'custom_crud' => ['type' => 'string'],
-				'latest_jquery' => ['type' => 'boolean'],
 				'remove_jquery_migrate' => ['type' => 'boolean'],
 				'track_user_last_login' => ['type' => 'boolean'],
 				'search_slug' => ['type' => 'boolean'],
@@ -81,6 +78,7 @@ class Settings {
 				'random_tagline_list' => ['type' => 'string'],
 				'hide_login_form' => ['type' => 'boolean'],
 				'hide_admin_bar' => ['type' => 'boolean'],
+				'hide_admin_bar_roles' => ['type' => 'array', 'items' => ['type' => 'string']],
 				'redirect_on_login' => ['type' => 'boolean'],
 				'redirect_on_login_target' => ['type' => 'string'],
 				'enable_error_logging' => ['type' => 'boolean'],
@@ -127,6 +125,17 @@ class Settings {
 			$asset_file['dependencies'],
 			$asset_file['version'],
 			true
+		);
+
+		// Pass the plugin version and the site's roles (for the "Hide admin bar" role list) to the settings page
+		$roles = [];
+		foreach (wp_roles()->get_names() as $slug => $name) {
+			$roles[] = ['value' => $slug, 'label' => translate_user_role($name)];
+		}
+		wp_add_inline_script(
+			'furious-tools-settings-script',
+			'window.furiousToolsSettings = ' . wp_json_encode(['version' => FURIOUSTOOLS_VERSION, 'roles' => $roles]) . ';',
+			'before'
 		);
 
 		wp_enqueue_style(

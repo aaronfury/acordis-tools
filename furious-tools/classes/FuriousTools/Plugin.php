@@ -6,24 +6,21 @@ if (!defined('ABSPATH')) {exit;}
 class Plugin {
 	private $custom_readmore_text;
 	private $_in_body = false;
-	private $jquery_url = "//code.jquery.com/jquery-4.0.0.min.js";
 	private $options;
 
 	public function __construct() {
-		add_shortcode('nonce', [$this, 'return_nonce']);
-		add_shortcode('childposts', [$this, 'get_child_posts']);
+		add_shortcode('furious_childposts', [$this, 'get_child_posts']);
 
 		$this->options = get_option( 'furious_tools', Settings::$defaults );
 
-		if ($this->options['enable_error_logging']) {
-			ini_set('log_errors', 'On');
+		// Earlier versions stored the role list directly in 'hide_admin_bar'; convert it to the current enable flag + role list
+		if ( is_array( $this->options['hide_admin_bar'] ?? null ) ) {
+			$this->options['hide_admin_bar_roles'] = array_values( $this->options['hide_admin_bar'] );
+			$this->options['hide_admin_bar'] = ! empty( $this->options['hide_admin_bar_roles'] );
+			update_option( 'furious_tools', $this->options );
 		}
 
-		if ($this->options['show_errors_on_frontend']) {
-			ini_set('display_errors', 1);
-			ini_set('display_startup_errors', 1);
-			error_reporting(E_ALL);
-		}
+		// Error logging/display is handled by the ErrorHandler class, which is started from the main plugin file
 
 		if ($this->options['cleanup_wp_crud']) {
 			add_action('init', [$this, 'cleanup_wp_crud']);
@@ -49,18 +46,14 @@ class Plugin {
 		if ($this->options['style_outbound_links']) add_action('wp_head', [$this, 'style_outbound_links']);
 		// TODO: Add conditional for only styling links in content
 
-		if ($this->options['hide_admin_bar']) {
-			add_action('after_setup_theme', [$this, 'hide_admin_bar']);
+		if ( ! empty( $this->options['hide_admin_bar'] ) && ! empty( $this->options['hide_admin_bar_roles'] ) ) {
+			add_filter( 'show_admin_bar', [$this, 'hide_admin_bar'] );
 		}
 		
 		if ($this->options['bypass_http_validate_url']) { // No callback really needed for this setting, we'll just set it directly
 			add_filter('http_request_host_is_external', '__return_true');
 		}
 
-		if ($this->options['latest_jquery']) {
-			add_action('wp_enqueue_scripts', [$this, 'update_jquery']);
-		}
-		
 		if ($this->options['remove_jquery_migrate']) {
 			add_action('wp_default_scripts', [$this, 'remove_jquery_migrate']);
 		}
@@ -96,37 +89,37 @@ class Plugin {
 
 		if ( $this->options['smooth_scrolling'] ) {
 			add_action( 'wp_enqueue_scripts', function() {
-				wp_enqueue_style( 'furioustools-smooth-scrolling', plugins_url( '../../css/smooth-scrolling.css', __FILE__ ) );
+				wp_enqueue_style( 'furioustools-smooth-scrolling', plugins_url( '../../css/smooth-scrolling.css', __FILE__ ), [], FURIOUSTOOLS_VERSION );
 			} );
 		}
 
 		if ( $this->options['snap_scrolling'] ) {
 			add_action( 'wp_enqueue_scripts', function() {
-				wp_enqueue_script( 'furioustools-snap-scrolling', plugins_url( '../../js/snap-scrolling.js', __FILE__ ), [], null, true );
+				wp_enqueue_script( 'furioustools-snap-scrolling', plugins_url( '../../js/snap-scrolling.js', __FILE__ ), [], FURIOUSTOOLS_VERSION, true );
 				wp_localize_script( 'furioustools-snap-scrolling', 'furiousTools', [
 					"settings" => [
-						"snapScrollingForceFullPages" => ( $this->options['snap_scrolling_force_full_pages']),
-						"snapScrollingCssMethod" => ( $this->options['snap_scrolling_css_method']),
+						"snapScrollingForceFullPages" => ( $this->options['snap_scrolling_force_full_pages'] ?? false ),
+						"snapScrollingCssMethod" => ( $this->options['snap_scrolling_css_method'] ?? false ),
 						"snapScrollingOffsetMethod" => ( $this->options['snap_scrolling_offset_method'] ?? 'scroll-padding'),
 					]
 				]);
-				wp_enqueue_style( 'furioustools-snap-scrolling', plugins_url( '../../css/snap-scrolling.css', __FILE__ ) );
+				wp_enqueue_style( 'furioustools-snap-scrolling', plugins_url( '../../css/snap-scrolling.css', __FILE__ ), [], FURIOUSTOOLS_VERSION );
 			} );
 		}
 
 		if ( $this->options['fill_on_scroll'] ?? false ) {
 			add_action( 'wp_enqueue_scripts', function() {
-				wp_enqueue_script( 'furioustools-fill-on-scroll', plugins_url( '../../js/fill-on-scroll.js', __FILE__ ), [], null, true );
-				wp_enqueue_style( 'furioustools-fill-on-scroll', plugins_url( '../../css/fill-on-scroll.css', __FILE__ ) );
+				wp_enqueue_script( 'furioustools-fill-on-scroll', plugins_url( '../../js/fill-on-scroll.js', __FILE__ ), [], FURIOUSTOOLS_VERSION, true );
+				wp_enqueue_style( 'furioustools-fill-on-scroll', plugins_url( '../../css/fill-on-scroll.css', __FILE__ ), [], FURIOUSTOOLS_VERSION );
 			} );
 		}
 
 		if ( $this->options['highlight_active_nav'] ?? false ) {
 			add_action( 'wp_enqueue_scripts', function() {
-				wp_enqueue_script( 'furioustools-highlight-active-nav', plugins_url( '../../js/highlight-active-nav.js', __FILE__ ), [], null, true );
+				wp_enqueue_script( 'furioustools-highlight-active-nav', plugins_url( '../../js/highlight-active-nav.js', __FILE__ ), [], FURIOUSTOOLS_VERSION, true );
 
 				if ( $this->options['highlight_active_nav_default_style'] ?? false ) {
-					wp_enqueue_style( 'furioustools-highlight-active-nav', plugins_url( '../../css/highlight-active-nav.css', __FILE__ ) );
+					wp_enqueue_style( 'furioustools-highlight-active-nav', plugins_url( '../../css/highlight-active-nav.css', __FILE__ ), [], FURIOUSTOOLS_VERSION );
 				}
 			} );
 		}
@@ -154,7 +147,8 @@ class Plugin {
 	}
 
 	function hide_login_form() {
-		if (!isset($_GET["showloginform"])) {  // Override hiding the login form by including the 'showloginform' parameter in the request
+		// Override hiding the login form by including the 'showloginform' parameter in the request. Only checks for presence; no data is processed.
+		if (!isset($_GET["showloginform"])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 ?>
 		<style type="text/css">
 			#loginform h3.galogin-or, #loginform p:not(.galogin), #loginform div.user-pass-wrap, #login p#nav {
@@ -165,11 +159,12 @@ class Plugin {
 		}
 	}
 
-	function hide_admin_bar() {
+	// Hide the frontend admin bar for users who have any of the selected roles
+	function hide_admin_bar( $show ) {
+		if ( ! $show || ! is_user_logged_in() ) return $show;
+
 		$user = wp_get_current_user();
-		if (array_intersect($user->roles,$this->options['hide_admin_bar']) && !is_admin()) {
-			add_filter( 'show_admin_bar', '__return_false' );
-		}
+		return array_intersect( (array) $user->roles, (array) $this->options['hide_admin_bar_roles'] ) ? false : $show;
 	}
 
 	function load_skiphomepage() {
@@ -190,15 +185,22 @@ class Plugin {
 			if ( ! $seen_before || wp_get_referer() ) return;
 		}
 
-		wp_redirect( $target, 302, 'Furious Tools' );
+		// The target may be on another domain, so allow that one host (and only that one) for this redirect
+		$target_host = wp_parse_url( $target, PHP_URL_HOST );
+		add_filter( 'allowed_redirect_hosts', function( $hosts ) use ( $target_host ) {
+			return $target_host ? array_merge( $hosts, [ $target_host ] ) : $hosts;
+		} );
+
+		wp_safe_redirect( $target, 302, 'Furious Tools' );
 		exit;
 	}
 
 	private function prevent_page_caching() {
+		// These names are defined by the caching plugins themselves, so they can't carry this plugin's prefix.
 		// Honored by WP-Optimize, WP Super Cache, W3 Total Cache, WP Rocket, and others
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) define( 'DONOTCACHEPAGE', true );
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
 		// LiteSpeed Cache
-		do_action( 'litespeed_control_set_nocache', 'Furious Tools: skip homepage' );
+		do_action( 'litespeed_control_set_nocache', 'Furious Tools: skip homepage' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		nocache_headers();
 	}
 
@@ -282,13 +284,6 @@ class Plugin {
 		}
 	}
 
-	// Update jQuery
-	function update_jquery() {
-		wp_deregister_script('jquery');
-		wp_register_script('jquery', $this->jquery_url);
-		wp_enqueue_script('jquery');
-	}
-
 	// Remove jQuery Migrate
 	function remove_jquery_migrate(&$scripts) {
 		if (! is_admin() && isset($scripts->registered['jquery'])) {
@@ -324,8 +319,10 @@ class Plugin {
 
 	// Makes the search results show under a "Search" slug
 	function search_url_rewrite_rule() {
-		if (is_search() && !empty($_GET['s'])) :
-			wp_redirect(home_url("/search/") . urlencode(get_query_var('s')));
+		// Only redirect "?s=" searches; requests already at /search/... have no "s" in the query string, so this doesn't loop.
+		// Only checks for presence; the search term itself is read through get_query_var().
+		if (is_search() && !empty($_GET['s'])) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			wp_safe_redirect(home_url("/search/") . urlencode(get_query_var('s')));
 			exit();
 		endif;
 	}
@@ -348,18 +345,6 @@ class Plugin {
 		if ($wordcount <= 200) :
 			echo " shortpost ";
 		endif;
-	}
-
-	// Create a shortcode to create a nonce
-	function return_nonce($atts) {
-		$atts = shortcode_atts(
-			[
-				'name' => 'default',
-				'action' => 'default_nonce',
-			],
-			$atts
-		);
-		return wp_nonce_field($atts['action'], $atts['name']);
 	}
 
 	// Create a shortcode to list child pages (or CPTs)
@@ -408,17 +393,13 @@ class Plugin {
 				$return .= '<div class="childpages">';
 
 				if ($atts['showparent']) :
-					$return .= '<div class="parentpage"><div><span class="title"><a href="' . get_the_permalink($atts['postid']) . '">' . get_the_title($atts['postid']) . '</a></div></div>';
+					$return .= $this->render_parent_post($atts['postid']);
 				endif;
 
 				foreach ($qrychildren as $child) :
-					$link = get_page_link($child->ID);
-					$title = $child->post_title;
-					$pub_date = $child->post_date;
-					$author = get_user_by('id', $child->author);
+					$author = get_user_by('id', $child->post_author);
 
-					$return .= '<div class="childpage"><div><span class="title"><a href="' . $link . '">' . $title . '</a></span></div><div class="byline">' . $pub_date . '</div><div class="subheading">' . $author->display_name . '</div></div>';
-					// TODO: actually populate the author
+					$return .= '<div class="childpage"><div><span class="title"><a href="' . esc_url(get_page_link($child->ID)) . '">' . esc_html(get_the_title($child)) . '</a></span></div><div class="byline">' . esc_html($child->post_date) . '</div><div class="subheading">' . esc_html($author ? $author->display_name : '') . '</div></div>';
 				endforeach;
 
 				$return .= '</div>';
@@ -431,7 +412,7 @@ class Plugin {
 					'title_li' => ($atts['showheader'] ? $atts['headername'] : '')
 				));
 
-				return ($atts['wrapinul'] ? '<ul>' : '') . ($atts['showparent'] ? '<li><a href="' . get_the_permalink($atts['postid']) . '">' . get_the_title($atts['postid']) . '</a>' : '') . $qrychildren . ($atts['wrapinul'] ? '</ul>' : '');
+				return ($atts['wrapinul'] ? '<ul>' : '') . ($atts['showparent'] ? '<li><a href="' . esc_url(get_the_permalink($atts['postid'])) . '">' . esc_html(get_the_title($atts['postid'])) . '</a>' : '') . $qrychildren . ($atts['wrapinul'] ? '</ul>' : '');
 			endif;
 		else :
 			$qrychildren = get_posts([
@@ -450,21 +431,23 @@ class Plugin {
 			$return .= '<div class="childpages">';
 
 			if ($atts['showparent']) :
-				$return .= '<div class="parentpage"><div><span class="title"><a href="' . get_the_permalink($atts['postid']) . '">' . get_the_title($atts['postid']) . '</a></div></div>';
+				$return .= $this->render_parent_post($atts['postid']);
 			endif;
 
 			foreach ($qrychildren as $child) :
-				$link = get_page_link($child->ID);
-				$title = $child->post_title;
 				$subheading = get_post_meta($child->ID, '_content_subheading', true);
 
-				$return .= '<div class="childpage"><div><span class="title"><a href="' . $link . '">' . $title . '</a></div><div class="byline">' . $child->post_date . '</div>' . ($subheading ? '<div class="subheading">' . $subheading . '</div>' : '') . '</div>';
+				$return .= '<div class="childpage"><div><span class="title"><a href="' . esc_url(get_permalink($child)) . '">' . esc_html(get_the_title($child)) . '</a></span></div><div class="byline">' . esc_html($child->post_date) . '</div>' . ($subheading ? '<div class="subheading">' . esc_html($subheading) . '</div>' : '') . '</div>';
 			endforeach;
 
 			$return .= '</div>';
 
 			return $return;
 		endif;
+	}
+
+	private function render_parent_post($post_id) {
+		return '<div class="parentpage"><div><span class="title"><a href="' . esc_url(get_the_permalink($post_id)) . '">' . esc_html(get_the_title($post_id)) . '</a></span></div></div>';
 	}
 }
 ?>

@@ -9,6 +9,10 @@ const SaveButton = ( { onClick, disabled } ) => (
 	</Button>
 );
 
+// Passed in from PHP (Settings::enqueue_scripts): the plugin version from its header, and the roles available on this site
+const version = window.furiousToolsSettings?.version ?? '';
+const roles = window.furiousToolsSettings?.roles ?? [];
+
 const SettingsPage = () => {
 	const {
 		cleanupWpCrud,
@@ -17,8 +21,6 @@ const SettingsPage = () => {
 		setAddCustomCrud,
 		customCrud,
 		setCustomCrud,
-		latestJquery,
-		setLatestJquery,
 		removeJqueryMigrate,
 		setRemoveJqueryMigrate,
 		trackUserLastLogin,
@@ -71,6 +73,10 @@ const SettingsPage = () => {
 		setRedirectOnLoginTarget,
 		hideLoginForm,
 		setHideLoginForm,
+		hideAdminBar,
+		setHideAdminBar,
+		hideAdminBarRoles,
+		setHideAdminBarRoles,
 		saveSettings,
 		isDirty,
 		enableErrorLogging,
@@ -121,12 +127,6 @@ const SettingsPage = () => {
 							/>
 						) }
 						<CheckboxControl
-							label="Use Latest jQuery (danger)"
-							checked={ latestJquery }
-							onChange={ ( value ) => setLatestJquery( value ) }
-							help="Unloads the default version of jQuery included in WordPress and replace it with the latest version (currently 4.0.0) from the jQuery CDN. This is a major (breaking) version change and can potentially cause compatibility issues with themes and plugins that rely on the default version, so use with caution and test thoroughly."
-						/>
-						<CheckboxControl
 							label="Remove jQuery Migrate"
 							checked={ removeJqueryMigrate }
 							onChange={ ( value ) => setRemoveJqueryMigrate( value ) }
@@ -149,6 +149,32 @@ const SettingsPage = () => {
 							onChange={ ( value ) => setHideLoginForm( value ) }
 							help="Hides the default WordPress login form located at /wp-login.php. Useful if you are using a custom login page or plugin. When enabled, can be overridden by appending '?showloginform' to the wp-login.php URL."
 						/>
+						<CheckboxControl
+							label="Hide Admin Bar"
+							checked={ hideAdminBar }
+							onChange={ ( value ) => setHideAdminBar( value ) }
+							help="Hides the admin bar on the frontend of the site for users with the selected roles. The admin bar is always shown in the dashboard."
+							__nextHasNoMarginBottom={ hideAdminBar }
+						/>
+						{ hideAdminBar && (
+							<div className="components-base-control left-indent">
+								{ roles.map( ( role ) => (
+									<CheckboxControl
+										key={ role.value }
+										label={ role.label }
+										checked={ hideAdminBarRoles.includes( role.value ) }
+										onChange={ ( checked ) =>
+											setHideAdminBarRoles(
+												checked
+													? [ ...hideAdminBarRoles, role.value ]
+													: hideAdminBarRoles.filter( ( r ) => r !== role.value )
+											)
+										}
+										__nextHasNoMarginBottom
+									/>
+								) ) }
+							</div>
+						) }
 						<CheckboxControl
 							label="Include /search slug in search URLs"
 							checked={ searchSlug }
@@ -184,16 +210,16 @@ const SettingsPage = () => {
 							help="For images and other blocks added in the editor, WordPress automatically sets a fixed-with value on the item in the DOM. This will remove that value."
 						/>
 						<CheckboxControl
-							label="Enable Error Logging"
+							label="Log PHP Errors"
 							checked={ enableErrorLogging }
 							onChange={ ( value ) => setEnableErrorLogging( value ) }
-							help="Enables logging of PHP errors to a log file. This can be useful for debugging issues on the site. The log file is typically located in the wp-content directory and is named 'error_log'."
+							help="Writes PHP warnings and notices to the server's PHP error log (wherever the server's 'error_log' setting points). Has no effect if PHP is already configured to log errors. For WordPress's own debug.log, set WP_DEBUG_LOG in wp-config.php instead."
 						/>
 						<CheckboxControl
-							label="Show Errors on Frontend"
+							label="Show PHP Errors to Administrators"
 							checked={ showErrorsOnFrontend }
 							onChange={ ( value ) => setShowErrorsOnFrontend( value ) }
-							help="Displays PHP errors directly on the frontend of the site. This is useful for debugging but should not be enabled on a production site."
+							help="Collects PHP warnings and notices raised while a page loads and lists them in a panel at the bottom of the page. Only users who can manage options see the panel; visitors never do. Fatal errors are handled by WordPress's recovery mode instead."
 						/>
 						</CardBody>
 				</Card>
@@ -380,7 +406,7 @@ const SettingsPage = () => {
 			<Spacer marginY={20}/>
 			<VStack gap={ 1 } align="stretch">
 				<Divider />
-				<small>Version 1.0.20261106</small>
+				<small>Version { version }</small>
 				<small>GitHub: <a href="https://github.com/aaronfury/furioustools" target="_blank" rel="noreferrer">github.com/aaronfury/furioustools</a></small>
 			</VStack>
 		</div>

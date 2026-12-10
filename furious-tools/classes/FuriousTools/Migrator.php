@@ -13,9 +13,8 @@ class Migrator {
 		'furious_custom_crud' => 'custom_crud',
 		'furious_custom_readmore_text' => 'custom_readmore_text',
 		'furious_custom_readmore_enabled' => 'custom_readmore',
-		'furious_hide_admin_bar' => 'hide_admin_bar',
+		'furious_hide_admin_bar' => 'hide_admin_bar_roles',
 		'furious_hide_login_form' => 'hide_login_form',
-		'furious_latest_jquery' => 'latest_jquery',
 		'furious_random_tagline_enabled' => 'random_tagline',
 		'furious_random_tagline_list' => 'random_tagline_list',
 		'furious_redirect_on_login_target' => 'redirect_on_login_target',
@@ -40,7 +39,6 @@ class Migrator {
 			'furious_custom_readmore_enabled',
 			'furious_hide_admin_bar',
 			'furious_hide_login_form',
-			'furious_latest_jquery',
 			'furious_random_tagline_enabled',
 			'furious_random_tagline_list',
 			'furious_redirect_on_login_target',
@@ -60,26 +58,29 @@ class Migrator {
 		add_action('init', [$this, 'migrate_options']);
 	}
 
-	public function migrate_options() {
-		$log = [];
+	// Legacy options for features that no longer exist; these are deleted without being migrated
+	private $obsolete_options = [
+		'furious_latest_jquery',
+	];
 
+	public function migrate_options() {
 		foreach ($this->options_map as $old_key => $new_key) {
 			if (isset($this->old_options[$old_key]) && (!empty($this->old_options[$old_key]))) {
 				$this->new_options[$new_key] = $this->old_options[$old_key];
-				$log[] = "Migrated option \'$old_key\' to \'$new_key\' with value \'{$this->old_options[$old_key]}\'.";
 			}
 		}
 
+		// The legacy option held the list of roles; the current settings split it into an enable flag + role list
+		$this->new_options['hide_admin_bar_roles'] = array_values((array) $this->new_options['hide_admin_bar_roles']);
+		$this->new_options['hide_admin_bar'] = !empty($this->new_options['hide_admin_bar_roles']);
+
 		update_option('furious_tools', $this->new_options);
-		if (!empty($log)) {
-			echo "<script>console.log('Furious Tools Migration Log:\\n" . esc_html(implode("\\n", $log)) . "');</script>";
-		}
 
 		$this->cleanup_old_options();
 	}
 
 	private function cleanup_old_options() {
-		foreach (array_keys($this->options_map) as $old_key) {
+		foreach (array_merge(array_keys($this->options_map), $this->obsolete_options) as $old_key) {
 			delete_option($old_key);
 		}
 	}

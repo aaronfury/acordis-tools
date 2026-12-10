@@ -7,7 +7,6 @@ const useSettings = () => {
 	const [cleanupWpCrud, setCleanupWpCrud] = useState(false);
 	const [addCustomCrud, setAddCustomCrud] = useState(false);
 	const [customCrud, setCustomCrud] = useState('');
-	const [latestJquery, setLatestJquery] = useState(false);
 	const [removeJqueryMigrate, setRemoveJqueryMigrate] = useState(false);
 	const [trackUserLastLogin, setTrackUserLastLogin] = useState(false);
 	const [searchSlug, setSearchSlug] = useState(false);
@@ -30,6 +29,7 @@ const useSettings = () => {
 	const [skipHomepageTarget, setSkipHomepageTarget] = useState('');
 	const [hideLoginForm, setHideLoginForm] = useState(false);
 	const [hideAdminBar, setHideAdminBar] = useState(false);
+	const [hideAdminBarRoles, setHideAdminBarRoles] = useState([]);
 	const [randomTagline, setRandomTagline] = useState(false);
 	const [randomTaglineBodyOnly, setRandomTaglineBodyOnly] = useState(true);
 	const [randomTaglineList, setRandomTaglineList] = useState('');
@@ -48,7 +48,6 @@ const useSettings = () => {
 			setCleanupWpCrud( settings.furious_tools.cleanup_wp_crud || false );
 			setAddCustomCrud( settings.furious_tools.add_custom_crud || false );
 			setCustomCrud( settings.furious_tools.custom_crud || '' );
-			setLatestJquery( settings.furious_tools.latest_jquery || false );
 			setRemoveJqueryMigrate( settings.furious_tools.remove_jquery_migrate || false );
 			setTrackUserLastLogin( settings.furious_tools.track_user_last_login || false );
 			setSearchSlug( settings.furious_tools.search_slug || false );
@@ -71,6 +70,7 @@ const useSettings = () => {
 			setSkipHomepageTarget( settings.furious_tools.skip_homepage_target || '' );
 			setHideLoginForm( settings.furious_tools.hide_login_form || false );
 			setHideAdminBar( settings.furious_tools.hide_admin_bar || false );
+			setHideAdminBarRoles( settings.furious_tools.hide_admin_bar_roles || [] );
 			setRandomTagline( settings.furious_tools.random_tagline || false );
 			setRandomTaglineBodyOnly( settings.furious_tools.random_tagline_body_only || true );
 			setRandomTaglineList( settings.furious_tools.random_tagline_list || '' );
@@ -84,7 +84,6 @@ const useSettings = () => {
 				cleanup_wp_crud: settings.furious_tools.cleanup_wp_crud || false,
 				add_custom_crud: settings.furious_tools.add_custom_crud || false,
 				custom_crud: settings.furious_tools.custom_crud || '',
-				latest_jquery: settings.furious_tools.latest_jquery || false,
 				remove_jquery_migrate: settings.furious_tools.remove_jquery_migrate || false,
 				track_user_last_login: settings.furious_tools.track_user_last_login || false,
 				search_slug: settings.furious_tools.search_slug || false,
@@ -107,6 +106,7 @@ const useSettings = () => {
 				skip_homepage_target: settings.furious_tools.skip_homepage_target || '',
 				hide_login_form: settings.furious_tools.hide_login_form || false,
 				hide_admin_bar: settings.furious_tools.hide_admin_bar || false,
+				hide_admin_bar_roles: settings.furious_tools.hide_admin_bar_roles || [],
 				random_tagline: settings.furious_tools.random_tagline || false,
 				random_tagline_body_only: settings.furious_tools.random_tagline_body_only || true,
 				random_tagline_list: settings.furious_tools.random_tagline_list || '',
@@ -127,7 +127,6 @@ const useSettings = () => {
             cleanup_wp_crud: cleanupWpCrud,
             add_custom_crud: addCustomCrud,
             custom_crud: customCrud,
-            latest_jquery: latestJquery,
             remove_jquery_migrate: removeJqueryMigrate,
             track_user_last_login: trackUserLastLogin,
             search_slug: searchSlug,
@@ -150,6 +149,7 @@ const useSettings = () => {
             skip_homepage_target: skipHomepageTarget,
             hide_login_form: hideLoginForm,
             hide_admin_bar: hideAdminBar,
+            hide_admin_bar_roles: hideAdminBarRoles,
             random_tagline: randomTagline,
 			random_tagline_body_only: randomTaglineBodyOnly,
             random_tagline_list: randomTaglineList,
@@ -166,7 +166,6 @@ const useSettings = () => {
         cleanupWpCrud,
         addCustomCrud,
         customCrud,
-        latestJquery,
         removeJqueryMigrate,
         trackUserLastLogin,
         searchSlug,
@@ -189,6 +188,7 @@ const useSettings = () => {
         skipHomepageTarget,
         hideLoginForm,
         hideAdminBar,
+        hideAdminBarRoles,
         randomTagline,
 		randomTaglineBodyOnly,
         randomTaglineList,
@@ -209,7 +209,6 @@ const useSettings = () => {
 					cleanup_wp_crud: cleanupWpCrud,
 					add_custom_crud: addCustomCrud,
 					custom_crud: customCrud,
-					latest_jquery: latestJquery,
 					remove_jquery_migrate: removeJqueryMigrate,
 					track_user_last_login: trackUserLastLogin,
 					search_slug: searchSlug,
@@ -232,6 +231,7 @@ const useSettings = () => {
 					skip_homepage_target: skipHomepageTarget,
 					hide_login_form: hideLoginForm,
 					hide_admin_bar: hideAdminBar,
+					hide_admin_bar_roles: hideAdminBarRoles,
 					random_tagline: randomTagline,
 					random_tagline_body_only: randomTaglineBodyOnly,
 					random_tagline_list: randomTaglineList,
@@ -247,7 +247,6 @@ const useSettings = () => {
                     cleanup_wp_crud: cleanupWpCrud,
                     add_custom_crud: addCustomCrud,
                     custom_crud: customCrud,
-                    latest_jquery: latestJquery,
                     remove_jquery_migrate: removeJqueryMigrate,
                     track_user_last_login: trackUserLastLogin,
                     search_slug: searchSlug,
@@ -270,6 +269,7 @@ const useSettings = () => {
                     skip_homepage_target: skipHomepageTarget,
                     hide_login_form: hideLoginForm,
                     hide_admin_bar: hideAdminBar,
+                    hide_admin_bar_roles: hideAdminBarRoles,
                     random_tagline: randomTagline,
                     random_tagline_body_only: randomTaglineBodyOnly,
                     random_tagline_list: randomTaglineList,
@@ -294,8 +294,6 @@ const useSettings = () => {
 		setAddCustomCrud,
 		customCrud,
 		setCustomCrud,
-		latestJquery,
-		setLatestJquery,
 		removeJqueryMigrate,
 		setRemoveJqueryMigrate,
 		trackUserLastLogin,
@@ -344,6 +342,8 @@ const useSettings = () => {
 		setHideLoginForm,
 		hideAdminBar,
 		setHideAdminBar,
+		hideAdminBarRoles,
+		setHideAdminBarRoles,
 		randomTagline,
 		setRandomTagline,
 		randomTaglineBodyOnly,
