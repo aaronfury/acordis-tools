@@ -74,9 +74,7 @@ class Plugin {
 				$this->_in_body = false;
 			});
 			add_filter('bloginfo', [$this, 'get_random_tagline'], 10, 2);
-			add_filter('render_block_core/site-tagline', function($block_content) {
-				return $this->get_random_tagline('block', 'description');
-			});
+			add_filter('render_block_core/site-tagline', [$this, 'render_tagline_block']);
 		}
 
 		if ($this->options['redirect_on_login']) {
@@ -125,16 +123,54 @@ class Plugin {
 		}
 	}
 
-	function get_random_tagline($name, $show = null) {
-		if ('description' == $show) {
-			if (empty($this->options['random_tagline_list'])){
-				return get_bloginfo($show);
-			}
-			if ('block' == $name || ($this->options['random_tagline_body_only'] && $this->_in_body)) {
-				$taglines = explode(PHP_EOL, $this->options['random_tagline_list']);
-				return $taglines[array_rand($taglines)];
+	function get_random_tagline($output, $show = null) {
+		if ('description' !== $show) {
+			return $output;
+		}
+		if (!$this->options['random_tagline_body_only'] || $this->_in_body) {
+			$tagline = $this->pick_random_tagline();
+			if (null !== $tagline) {
+				return $tagline;
 			}
 		}
+		return $output;
+	}
+
+	/**
+	 * Swaps the text inside the Site Tagline block's element, keeping the element and its attributes.
+	 */
+	function render_tagline_block($block_content) {
+		$tagline = $this->pick_random_tagline();
+		if (null === $tagline) {
+			return $block_content;
+		}
+		$tagline = wp_kses_post($tagline);
+
+		// The block renders nothing when the site has no tagline set, so build the element ourselves
+		if ('' === trim($block_content)) {
+			return '<p class="wp-block-site-tagline">' . $tagline . '</p>';
+		}
+
+		return preg_replace_callback(
+			'/^(\s*<[^>]+>).*(<\/[a-z0-9]+>\s*)$/is',
+			function($m) use ($tagline) {
+				return $m[1] . $tagline . $m[2];
+			},
+			$block_content,
+			1
+		) ?? $block_content;
+	}
+
+	/**
+	 * Picks one tagline per request, so every place it appears on a page shows the same one.
+	 */
+	private function pick_random_tagline() {
+		static $tagline = false;
+		if (false === $tagline) {
+			$taglines = array_values(array_filter(array_map('trim', preg_split('/\R/', $this->options['random_tagline_list'] ?? ''))));
+			$tagline = $taglines ? $taglines[array_rand($taglines)] : null;
+		}
+		return $tagline;
 	}
 
 	function custom_login_redirect() {

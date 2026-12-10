@@ -79,6 +79,7 @@ No. Fatal errors stop the page before the panel can be drawn. WordPress's built-
 * Error logging now writes to the PHP error log without changing PHP's settings.
 * Fixed "Hide admin bar", which never worked, and added it to the settings page.
 * Escaped all output from the `[furious_childposts]` shortcode.
+* Fixes for the "random tagline" feature.
 
 == Upgrade Notice ==
 
