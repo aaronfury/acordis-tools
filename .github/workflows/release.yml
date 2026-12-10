@@ -12,60 +12,60 @@ name: Release
 
 on:
   push:
-  tags:
-    - '*'
+    tags:
+      - '*'
   workflow_dispatch:
 
 jobs:
   release:
-  runs-on: ubuntu-latest
-  steps:
-    - uses: actions/checkout@v4
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-    - uses: actions/setup-node@v4
-    with:
-      node-version: 22
-      cache: npm
-      cache-dependency-path: furious-tools/settings/package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: furious-tools/settings/package-lock.json
 
-    - name: Build settings page
-    working-directory: furious-tools/settings
-    run: |
-      npm ci
-      npm run build
+      - name: Build settings page
+        working-directory: furious-tools/settings
+        run: |
+          npm ci
+          npm run build
 
-    - name: Check that the tag matches the plugin version
-    if: github.ref_type == 'tag'
-    run: |
-      header=$(grep -oP '^\s*Version:\s*\K\S+' furious-tools/furious-tools.php)
-      stable=$(grep -oP '^Stable tag:\s*\K\S+' furious-tools/readme.txt)
-      tag="$GITHUB_REF_NAME"
-      echo "tag=$tag header=$header stable=$stable"
-      [ "$tag" = "$header" ] && [ "$tag" = "$stable" ]
+      - name: Check that the tag matches the plugin version
+        if: github.ref_type == 'tag'
+        run: |
+          header=$(grep -oP '^\s*Version:\s*\K\S+' furious-tools/furious-tools.php)
+          stable=$(grep -oP '^Stable tag:\s*\K\S+' furious-tools/readme.txt)
+          tag="$GITHUB_REF_NAME"
+          echo "tag=$tag header=$header stable=$stable"
+          [ "$tag" = "$header" ] && [ "$tag" = "$stable" ]
 
-    - name: Assemble distributable copy
-    run: |
-      mkdir -p dist
-      rsync -a \
-      --exclude 'settings/node_modules' \
-      --exclude 'settings/package-lock.json' \
-      --exclude '.DS_Store' \
-      furious-tools/ dist/furious-tools/
-      (cd dist && zip -qr furious-tools.zip furious-tools)
+      - name: Assemble distributable copy
+        run: |
+          mkdir -p dist
+          rsync -a \
+            --exclude 'settings/node_modules' \
+            --exclude 'settings/package-lock.json' \
+            --exclude '.DS_Store' \
+            furious-tools/ dist/furious-tools/
+          (cd dist && zip -qr furious-tools.zip furious-tools)
 
-    - name: Upload zip
-    uses: actions/upload-artifact@v4
-    with:
-      name: furious-tools
-      path: dist/furious-tools.zip
+      - name: Upload zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: furious-tools
+          path: dist/furious-tools.zip
 
-    - name: Deploy to WordPress.org
-    if: github.ref_type == 'tag'
-    uses: 10up/action-wordpress-plugin-deploy@stable
-    env:
-      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-      SLUG: furious-tools
-      VERSION: ${{ github.ref_name }}
-      BUILD_DIR: dist/furious-tools
-      ASSETS_DIR: .wordpress-org
+      - name: Deploy to WordPress.org
+        if: github.ref_type == 'tag'
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: furious-tools
+          VERSION: ${{ github.ref_name }}
+          BUILD_DIR: dist/furious-tools
+          ASSETS_DIR: .wordpress-org
