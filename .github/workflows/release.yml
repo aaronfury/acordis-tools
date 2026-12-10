@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: furious-tools/settings/package-lock.json
 
@@ -54,10 +54,10 @@ jobs:
           (cd dist && zip -qr furious-tools.zip furious-tools)
 
       - name: Upload zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: furious-tools
           path: dist/furious-tools.zip
+          archive: false
 
       - name: Deploy to WordPress.org
         if: github.ref_type == 'tag'
