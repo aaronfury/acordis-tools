@@ -1,9 +1,9 @@
 .snap-container {
- 	scroll-snap-type: y mandatory;
- 	overflow-y: scroll;
+	scroll-snap-type: y mandatory;
+	overflow-y: scroll;
 	max-height: 100vh;
 }
 
 .snap-section {
- 	scroll-snap-align: start;
+	scroll-snap-align: start;
 }
