@@ -45,75 +45,75 @@ const useSettings = () => {
 	
 	useEffect( () => {
 		apiFetch( { path: '/wp/v2/settings' } ).then( ( settings ) => {
-			setCleanupWpCrud( settings.furious_tools.cleanup_wp_crud || false );
-			setAddCustomCrud( settings.furious_tools.add_custom_crud || false );
-			setCustomCrud( settings.furious_tools.custom_crud || '' );
-			setRemoveJqueryMigrate( settings.furious_tools.remove_jquery_migrate || false );
-			setTrackUserLastLogin( settings.furious_tools.track_user_last_login || false );
-			setSearchSlug( settings.furious_tools.search_slug || false );
-			setCustomReadmore( settings.furious_tools.custom_readmore || false );
-			setCustomReadmoreText( settings.furious_tools.custom_readmore_text || '' );
-			setBypassHttpValidateUrl( settings.furious_tools.bypass_http_validate_url || false );
-			setRemoveAttWidth( settings.furious_tools.remove_att_width || false );
-			setStyleOutboundLinks( settings.furious_tools.style_outbound_links || false );
-			setStyleOutboundLinksOnlyInContent( settings.furious_tools.style_outbound_links_only_in_content || false );
-			setSnapScrolling( settings.furious_tools.snap_scrolling || false );
-			setSnapScrollingCssMethod( settings.furious_tools.snap_scrolling_css_method || false );
-			setSnapScrollingForceFullPages( settings.furious_tools.snap_scrolling_force_full_pages || false );
-			setSnapScrollingOffsetMethod( settings.furious_tools.snap_scrolling_offset_method || 'scroll-padding' );
-			setSmoothScrolling( settings.furious_tools.smooth_scrolling || false );
-			setFillOnScroll( settings.furious_tools.fill_on_scroll || false );
-			setHighlightActiveNav( settings.furious_tools.highlight_active_nav || false );
-			setHighlightActiveNavDefaultStyle( settings.furious_tools.highlight_active_nav_default_style ?? true );
-			setSkipHomepage( settings.furious_tools.skip_homepage || false );
-			setSkipHomepageShowonce( settings.furious_tools.skip_homepage_showonce || false );
-			setSkipHomepageTarget( settings.furious_tools.skip_homepage_target || '' );
-			setHideLoginForm( settings.furious_tools.hide_login_form || false );
-			setHideAdminBar( settings.furious_tools.hide_admin_bar || false );
-			setHideAdminBarRoles( settings.furious_tools.hide_admin_bar_roles || [] );
-			setRandomTagline( settings.furious_tools.random_tagline || false );
-			setRandomTaglineBodyOnly( settings.furious_tools.random_tagline_body_only || true );
-			setRandomTaglineList( settings.furious_tools.random_tagline_list || '' );
-			setRedirectOnLogin( settings.furious_tools.redirect_on_login || false );
-			setRedirectOnLoginTarget( settings.furious_tools.redirect_on_login_target || '' );
-			setEnableErrorLogging( settings.furious_tools.enable_error_logging || false );
-			setShowErrorsOnFrontend( settings.furious_tools.show_errors_on_frontend || false );
+			setCleanupWpCrud( settings.acordis_tools.cleanup_wp_crud || false );
+			setAddCustomCrud( settings.acordis_tools.add_custom_crud || false );
+			setCustomCrud( settings.acordis_tools.custom_crud || '' );
+			setRemoveJqueryMigrate( settings.acordis_tools.remove_jquery_migrate || false );
+			setTrackUserLastLogin( settings.acordis_tools.track_user_last_login || false );
+			setSearchSlug( settings.acordis_tools.search_slug || false );
+			setCustomReadmore( settings.acordis_tools.custom_readmore || false );
+			setCustomReadmoreText( settings.acordis_tools.custom_readmore_text || '' );
+			setBypassHttpValidateUrl( settings.acordis_tools.bypass_http_validate_url || false );
+			setRemoveAttWidth( settings.acordis_tools.remove_att_width || false );
+			setStyleOutboundLinks( settings.acordis_tools.style_outbound_links || false );
+			setStyleOutboundLinksOnlyInContent( settings.acordis_tools.style_outbound_links_only_in_content || false );
+			setSnapScrolling( settings.acordis_tools.snap_scrolling || false );
+			setSnapScrollingCssMethod( settings.acordis_tools.snap_scrolling_css_method || false );
+			setSnapScrollingForceFullPages( settings.acordis_tools.snap_scrolling_force_full_pages || false );
+			setSnapScrollingOffsetMethod( settings.acordis_tools.snap_scrolling_offset_method || 'scroll-padding' );
+			setSmoothScrolling( settings.acordis_tools.smooth_scrolling || false );
+			setFillOnScroll( settings.acordis_tools.fill_on_scroll || false );
+			setHighlightActiveNav( settings.acordis_tools.highlight_active_nav || false );
+			setHighlightActiveNavDefaultStyle( settings.acordis_tools.highlight_active_nav_default_style ?? true );
+			setSkipHomepage( settings.acordis_tools.skip_homepage || false );
+			setSkipHomepageShowonce( settings.acordis_tools.skip_homepage_showonce || false );
+			setSkipHomepageTarget( settings.acordis_tools.skip_homepage_target || '' );
+			setHideLoginForm( settings.acordis_tools.hide_login_form || false );
+			setHideAdminBar( settings.acordis_tools.hide_admin_bar || false );
+			setHideAdminBarRoles( settings.acordis_tools.hide_admin_bar_roles || [] );
+			setRandomTagline( settings.acordis_tools.random_tagline || false );
+			setRandomTaglineBodyOnly( settings.acordis_tools.random_tagline_body_only || true );
+			setRandomTaglineList( settings.acordis_tools.random_tagline_list || '' );
+			setRedirectOnLogin( settings.acordis_tools.redirect_on_login || false );
+			setRedirectOnLoginTarget( settings.acordis_tools.redirect_on_login_target || '' );
+			setEnableErrorLogging( settings.acordis_tools.enable_error_logging || false );
+			setShowErrorsOnFrontend( settings.acordis_tools.show_errors_on_frontend || false );
 
 			// Capture initial loaded settings for dirty checking
 			initialSettingsRef.current = {
-				cleanup_wp_crud: settings.furious_tools.cleanup_wp_crud || false,
-				add_custom_crud: settings.furious_tools.add_custom_crud || false,
-				custom_crud: settings.furious_tools.custom_crud || '',
-				remove_jquery_migrate: settings.furious_tools.remove_jquery_migrate || false,
-				track_user_last_login: settings.furious_tools.track_user_last_login || false,
-				search_slug: settings.furious_tools.search_slug || false,
-				custom_readmore: settings.furious_tools.custom_readmore || false,
-				custom_readmore_text: settings.furious_tools.custom_readmore_text || '',
-				bypass_http_validate_url: settings.furious_tools.bypass_http_validate_url || false,
-				remove_att_width: settings.furious_tools.remove_att_width || false,
-				style_outbound_links: settings.furious_tools.style_outbound_links || false,
-				style_outbound_links_only_in_content: settings.furious_tools.style_outbound_links_only_in_content || false,
-				snap_scrolling: settings.furious_tools.snap_scrolling || false,
-				snap_scrolling_css_method: settings.furious_tools.snap_scrolling_css_method || false,
-				snap_scrolling_force_full_pages: settings.furious_tools.snap_scrolling_force_full_pages || false,
-				snap_scrolling_offset_method: settings.furious_tools.snap_scrolling_offset_method || 'scroll-padding',
-				smooth_scrolling: settings.furious_tools.smooth_scrolling || false,
-				fill_on_scroll: settings.furious_tools.fill_on_scroll || false,
-				highlight_active_nav: settings.furious_tools.highlight_active_nav || false,
-				highlight_active_nav_default_style: settings.furious_tools.highlight_active_nav_default_style ?? true,
-				skip_homepage: settings.furious_tools.skip_homepage || false,
-				skip_homepage_showonce: settings.furious_tools.skip_homepage_showonce || false,
-				skip_homepage_target: settings.furious_tools.skip_homepage_target || '',
-				hide_login_form: settings.furious_tools.hide_login_form || false,
-				hide_admin_bar: settings.furious_tools.hide_admin_bar || false,
-				hide_admin_bar_roles: settings.furious_tools.hide_admin_bar_roles || [],
-				random_tagline: settings.furious_tools.random_tagline || false,
-				random_tagline_body_only: settings.furious_tools.random_tagline_body_only || true,
-				random_tagline_list: settings.furious_tools.random_tagline_list || '',
-				redirect_on_login: settings.furious_tools.redirect_on_login || false,
-				redirect_on_login_target: settings.furious_tools.redirect_on_login_target || '',
-				enable_error_logging: settings.furious_tools.enable_error_logging || false,
-				show_errors_on_frontend: settings.furious_tools.show_errors_on_frontend || false,
+				cleanup_wp_crud: settings.acordis_tools.cleanup_wp_crud || false,
+				add_custom_crud: settings.acordis_tools.add_custom_crud || false,
+				custom_crud: settings.acordis_tools.custom_crud || '',
+				remove_jquery_migrate: settings.acordis_tools.remove_jquery_migrate || false,
+				track_user_last_login: settings.acordis_tools.track_user_last_login || false,
+				search_slug: settings.acordis_tools.search_slug || false,
+				custom_readmore: settings.acordis_tools.custom_readmore || false,
+				custom_readmore_text: settings.acordis_tools.custom_readmore_text || '',
+				bypass_http_validate_url: settings.acordis_tools.bypass_http_validate_url || false,
+				remove_att_width: settings.acordis_tools.remove_att_width || false,
+				style_outbound_links: settings.acordis_tools.style_outbound_links || false,
+				style_outbound_links_only_in_content: settings.acordis_tools.style_outbound_links_only_in_content || false,
+				snap_scrolling: settings.acordis_tools.snap_scrolling || false,
+				snap_scrolling_css_method: settings.acordis_tools.snap_scrolling_css_method || false,
+				snap_scrolling_force_full_pages: settings.acordis_tools.snap_scrolling_force_full_pages || false,
+				snap_scrolling_offset_method: settings.acordis_tools.snap_scrolling_offset_method || 'scroll-padding',
+				smooth_scrolling: settings.acordis_tools.smooth_scrolling || false,
+				fill_on_scroll: settings.acordis_tools.fill_on_scroll || false,
+				highlight_active_nav: settings.acordis_tools.highlight_active_nav || false,
+				highlight_active_nav_default_style: settings.acordis_tools.highlight_active_nav_default_style ?? true,
+				skip_homepage: settings.acordis_tools.skip_homepage || false,
+				skip_homepage_showonce: settings.acordis_tools.skip_homepage_showonce || false,
+				skip_homepage_target: settings.acordis_tools.skip_homepage_target || '',
+				hide_login_form: settings.acordis_tools.hide_login_form || false,
+				hide_admin_bar: settings.acordis_tools.hide_admin_bar || false,
+				hide_admin_bar_roles: settings.acordis_tools.hide_admin_bar_roles || [],
+				random_tagline: settings.acordis_tools.random_tagline || false,
+				random_tagline_body_only: settings.acordis_tools.random_tagline_body_only || true,
+				random_tagline_list: settings.acordis_tools.random_tagline_list || '',
+				redirect_on_login: settings.acordis_tools.redirect_on_login || false,
+				redirect_on_login_target: settings.acordis_tools.redirect_on_login_target || '',
+				enable_error_logging: settings.acordis_tools.enable_error_logging || false,
+				show_errors_on_frontend: settings.acordis_tools.show_errors_on_frontend || false,
 			};
 		});
 	}, [] );
@@ -205,7 +205,7 @@ const useSettings = () => {
 			path: '/wp/v2/settings',
 			method: 'POST',
 			data: {
-				furious_tools: {
+				acordis_tools: {
 					cleanup_wp_crud: cleanupWpCrud,
 					add_custom_crud: addCustomCrud,
 					custom_crud: customCrud,

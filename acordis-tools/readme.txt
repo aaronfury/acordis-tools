@@ -1,4 +1,4 @@
-=== Furious Tools ===
+=== Acordis Tools ===
 Contributors: aaroneff
 Tags: redirect, login, scrolling, tagline, shortcode
 Requires at least: 6.4
@@ -12,7 +12,7 @@ An assortment of lightweight customization options for user experience and site 
 
 == Description ==
 
-Furious Tools is a collection of small tweaks and features for WordPress, gathered by the Furious Studios team over the years. Every feature is off by default, so you can turn on only what you need from **Settings → Furious Tools**.
+Acordis Tools is a collection of small tweaks and features for WordPress, gathered by the Acordis team over the years. Every feature is off by default, so you can turn on only what you need from **Settings → Acordis Tools**.
 
 **Redirects and login**
 
@@ -46,13 +46,13 @@ Furious Tools is a collection of small tweaks and features for WordPress, gather
 
 **Shortcode**
 
-* `[furious_childposts]` lists the child pages (or child posts of any post type) of the current page. Options: `showheader`, `headername`, `showparent`, `posttype`, `wrapinul`, `postid`, `showauthor`, `exclude`, `render`
+* `[acordis_childposts]` lists the child pages (or child posts of any post type) of the current page. Options: `showheader`, `headername`, `showparent`, `posttype`, `wrapinul`, `postid`, `showauthor`, `exclude`, `render`
 
 == Installation ==
 
-1. Install the plugin from **Plugins → Add New**, or upload the `furious-tools` folder to `/wp-content/plugins/`.
+1. Install the plugin from **Plugins → Add New**, or upload the `acordis-tools` folder to `/wp-content/plugins/`.
 2. Activate the plugin.
-3. Go to **Settings → Furious Tools** and turn on the features you want.
+3. Go to **Settings → Acordis Tools** and turn on the features you want.
 
 == Frequently Asked Questions ==
 
@@ -66,22 +66,22 @@ No. Fatal errors stop the page before the panel can be drawn. WordPress's built-
 
 == Screenshots ==
 
-1. The Furious Tools settings page.
+1. The Acordis Tools settings page.
 
 == Changelog ==
 
 = 1.0.20261210 =
-* Prepared for the WordPress Plugin Directory. The plugin folder and slug are now `furious-tools`.
-* Renamed the `[childposts]` shortcode to `[furious_childposts]`.
+* Renamed the plugin from Furious Tools to Acordis Tools and prepared it for the WordPress Plugin Directory. The plugin folder and slug are now `acordis-tools`. Settings saved by Furious Tools are carried over automatically.
+* Renamed the `[childposts]` shortcode to `[acordis_childposts]`.
 * Removed the `[nonce]` shortcode.
 * Removed the "Use latest jQuery" option. Plugins in the directory can't load scripts from outside CDNs or replace WordPress's bundled jQuery.
 * Error display now shows warnings and notices only to administrators, in a panel at the bottom of the page, instead of turning on PHP's `display_errors` for everyone.
 * Error logging now writes to the PHP error log without changing PHP's settings.
 * Fixed "Hide admin bar", which never worked, and added it to the settings page.
-* Escaped all output from the `[furious_childposts]` shortcode.
+* Escaped all output from the `[acordis_childposts]` shortcode.
 * Fixes for the "random tagline" feature.
 
 == Upgrade Notice ==
 
 = 1.0.20261210 =
-The [childposts] shortcode was renamed to [furious_childposts], and the [nonce] shortcode was removed. Update any pages that use them.
+Furious Tools is now Acordis Tools: install it in place of the old plugin and your settings carry over. [childposts] is now [acordis_childposts] and [nonce] was removed; update any pages that use them.

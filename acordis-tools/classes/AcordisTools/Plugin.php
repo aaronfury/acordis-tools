@@ -1,5 +1,5 @@
 <?php
-namespace FuriousTools;
+namespace AcordisTools;
 
 if (!defined('ABSPATH')) {exit;}
 
@@ -9,15 +9,15 @@ class Plugin {
 	private $options;
 
 	public function __construct() {
-		add_shortcode('furious_childposts', [$this, 'get_child_posts']);
+		add_shortcode('acordis_childposts', [$this, 'get_child_posts']);
 
-		$this->options = get_option( 'furious_tools', Settings::$defaults );
+		$this->options = get_option( 'acordis_tools', Settings::$defaults );
 
 		// Earlier versions stored the role list directly in 'hide_admin_bar'; convert it to the current enable flag + role list
 		if ( is_array( $this->options['hide_admin_bar'] ?? null ) ) {
 			$this->options['hide_admin_bar_roles'] = array_values( $this->options['hide_admin_bar'] );
 			$this->options['hide_admin_bar'] = ! empty( $this->options['hide_admin_bar_roles'] );
-			update_option( 'furious_tools', $this->options );
+			update_option( 'acordis_tools', $this->options );
 		}
 
 		// Error logging/display is handled by the ErrorHandler class, which is started from the main plugin file
@@ -87,37 +87,37 @@ class Plugin {
 
 		if ( $this->options['smooth_scrolling'] ) {
 			add_action( 'wp_enqueue_scripts', function() {
-				wp_enqueue_style( 'furioustools-smooth-scrolling', plugins_url( '../../css/smooth-scrolling.css', __FILE__ ), [], FURIOUSTOOLS_VERSION );
+				wp_enqueue_style( 'acordistools-smooth-scrolling', plugins_url( '../../css/smooth-scrolling.css', __FILE__ ), [], ACORDISTOOLS_VERSION );
 			} );
 		}
 
 		if ( $this->options['snap_scrolling'] ) {
 			add_action( 'wp_enqueue_scripts', function() {
-				wp_enqueue_script( 'furioustools-snap-scrolling', plugins_url( '../../js/snap-scrolling.js', __FILE__ ), [], FURIOUSTOOLS_VERSION, true );
-				wp_localize_script( 'furioustools-snap-scrolling', 'furiousTools', [
+				wp_enqueue_script( 'acordistools-snap-scrolling', plugins_url( '../../js/snap-scrolling.js', __FILE__ ), [], ACORDISTOOLS_VERSION, true );
+				wp_localize_script( 'acordistools-snap-scrolling', 'acordisTools', [
 					"settings" => [
 						"snapScrollingForceFullPages" => ( $this->options['snap_scrolling_force_full_pages'] ?? false ),
 						"snapScrollingCssMethod" => ( $this->options['snap_scrolling_css_method'] ?? false ),
 						"snapScrollingOffsetMethod" => ( $this->options['snap_scrolling_offset_method'] ?? 'scroll-padding'),
 					]
 				]);
-				wp_enqueue_style( 'furioustools-snap-scrolling', plugins_url( '../../css/snap-scrolling.css', __FILE__ ), [], FURIOUSTOOLS_VERSION );
+				wp_enqueue_style( 'acordistools-snap-scrolling', plugins_url( '../../css/snap-scrolling.css', __FILE__ ), [], ACORDISTOOLS_VERSION );
 			} );
 		}
 
 		if ( $this->options['fill_on_scroll'] ?? false ) {
 			add_action( 'wp_enqueue_scripts', function() {
-				wp_enqueue_script( 'furioustools-fill-on-scroll', plugins_url( '../../js/fill-on-scroll.js', __FILE__ ), [], FURIOUSTOOLS_VERSION, true );
-				wp_enqueue_style( 'furioustools-fill-on-scroll', plugins_url( '../../css/fill-on-scroll.css', __FILE__ ), [], FURIOUSTOOLS_VERSION );
+				wp_enqueue_script( 'acordistools-fill-on-scroll', plugins_url( '../../js/fill-on-scroll.js', __FILE__ ), [], ACORDISTOOLS_VERSION, true );
+				wp_enqueue_style( 'acordistools-fill-on-scroll', plugins_url( '../../css/fill-on-scroll.css', __FILE__ ), [], ACORDISTOOLS_VERSION );
 			} );
 		}
 
 		if ( $this->options['highlight_active_nav'] ?? false ) {
 			add_action( 'wp_enqueue_scripts', function() {
-				wp_enqueue_script( 'furioustools-highlight-active-nav', plugins_url( '../../js/highlight-active-nav.js', __FILE__ ), [], FURIOUSTOOLS_VERSION, true );
+				wp_enqueue_script( 'acordistools-highlight-active-nav', plugins_url( '../../js/highlight-active-nav.js', __FILE__ ), [], ACORDISTOOLS_VERSION, true );
 
 				if ( $this->options['highlight_active_nav_default_style'] ?? false ) {
-					wp_enqueue_style( 'furioustools-highlight-active-nav', plugins_url( '../../css/highlight-active-nav.css', __FILE__ ), [], FURIOUSTOOLS_VERSION );
+					wp_enqueue_style( 'acordistools-highlight-active-nav', plugins_url( '../../css/highlight-active-nav.css', __FILE__ ), [], ACORDISTOOLS_VERSION );
 				}
 			} );
 		}
@@ -227,7 +227,7 @@ class Plugin {
 			return $target_host ? array_merge( $hosts, [ $target_host ] ) : $hosts;
 		} );
 
-		wp_safe_redirect( $target, 302, 'Furious Tools' );
+		wp_safe_redirect( $target, 302, 'Acordis Tools' );
 		exit;
 	}
 
@@ -236,7 +236,7 @@ class Plugin {
 		// Honored by WP-Optimize, WP Super Cache, W3 Total Cache, WP Rocket, and others
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
 		// LiteSpeed Cache
-		do_action( 'litespeed_control_set_nocache', 'Furious Tools: skip homepage' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+		do_action( 'litespeed_control_set_nocache', 'Acordis Tools: skip homepage' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		nocache_headers();
 	}
 

@@ -1,7 +1,7 @@
 {
-	"name": "furioustools-settings",
+	"name": "acordistools-settings",
 	"version": "1.0.0",
-	"description": "React-based settings page for the Furious Tools plugin",
+	"description": "React-based settings page for the Acordis Tools plugin",
 	"license": "CC0-1.0",
 	"author": "Aaron Fury",
 	"main": "build/index.js",

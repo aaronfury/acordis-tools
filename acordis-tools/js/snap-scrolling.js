@@ -1,8 +1,8 @@
 document.addEventListener( 'DOMContentLoaded', function () {
 
-	const snapScrollingForceFullPages = furiousTools.settings.snapScrollingForceFullPages;
-	const snapScrollingCssMethod = furiousTools.settings.snapScrollingCssMethod;
-	const snapScrollingOffsetMethod = furiousTools.settings.snapScrollingOffsetMethod;
+	const snapScrollingForceFullPages = acordisTools.settings.snapScrollingForceFullPages;
+	const snapScrollingCssMethod = acordisTools.settings.snapScrollingCssMethod;
+	const snapScrollingOffsetMethod = acordisTools.settings.snapScrollingOffsetMethod;
 	let snapContainer;
 	let snapSections;
 

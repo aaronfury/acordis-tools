@@ -1,9 +1,12 @@
 <?php
-namespace FuriousTools;
+namespace AcordisTools;
 
 if (!defined('ABSPATH')) {exit;}
 
 class Migrator {
+	// The single option used when the plugin was called Furious Tools
+	const FORMER_OPTION = 'furious_tools';
+
 	private $old_options;
 	private $new_options;
 	private $options_map = [
@@ -53,7 +56,12 @@ class Migrator {
 			'furious_track_user_last_login',
 		]);
 
-		$this->new_options = Settings::$defaults;
+		// Carry over settings saved under the plugin's former name; anything already saved under the current name wins
+		$this->new_options = array_merge(
+			Settings::$defaults,
+			(array) get_option(self::FORMER_OPTION, []),
+			(array) get_option('acordis_tools', [])
+		);
 
 		add_action('init', [$this, 'migrate_options']);
 	}
@@ -70,17 +78,23 @@ class Migrator {
 			}
 		}
 
-		// The legacy option held the list of roles; the current settings split it into an enable flag + role list
+		// Earlier versions held the list of roles directly in 'hide_admin_bar'; the current settings split it into an enable flag + role list
+		if (is_array($this->new_options['hide_admin_bar'])) {
+			$this->new_options['hide_admin_bar_roles'] = $this->new_options['hide_admin_bar'];
+			$this->new_options['hide_admin_bar'] = true;
+		}
 		$this->new_options['hide_admin_bar_roles'] = array_values((array) $this->new_options['hide_admin_bar_roles']);
-		$this->new_options['hide_admin_bar'] = !empty($this->new_options['hide_admin_bar_roles']);
+		if (!empty($this->old_options['furious_hide_admin_bar'])) {
+			$this->new_options['hide_admin_bar'] = !empty($this->new_options['hide_admin_bar_roles']);
+		}
 
-		update_option('furious_tools', $this->new_options);
+		update_option('acordis_tools', $this->new_options);
 
 		$this->cleanup_old_options();
 	}
 
 	private function cleanup_old_options() {
-		foreach (array_merge(array_keys($this->options_map), $this->obsolete_options) as $old_key) {
+		foreach (array_merge(array_keys($this->options_map), $this->obsolete_options, [self::FORMER_OPTION]) as $old_key) {
 			delete_option($old_key);
 		}
 	}

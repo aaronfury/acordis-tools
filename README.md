@@ -1,4 +1,6 @@
-# Furious Tools
+# Acordis Tools
+_Formerly Furious Tools._ Website: [acordis.co](https://acordis.co)
+
 A WordPress Plugin to add some light functionality and customization to WordPress. There is no particular rhyme or reason to the features offered, except that they are things that I have wanted/needed over the years, and I felt that they might be useful to others.
 
 > **__IMPORTANT__**: I believe that newer is always better. Therefore, this plugin utilizes some functions and syntax that may only be compatible with PHP 7.2 or newer. Or even newer, I don't know because I am always __running the latest version__.
@@ -17,14 +19,14 @@ A WordPress Plugin to add some light functionality and customization to WordPres
 - __Custom text for "Read more..." link__ - Specify custom content to display at the end of excerpts for linking to the full post
 - __Bypass HTTP URL Validation__ - Disables the built-in check that HTTP requests are not originating from the local server.
 - __Remove hard-coded max width on images__ - Allow images in the post body to be displayed at the full width of the page/container
-- __Additional shortcode__: `[furious_childposts]` prints or returns a list of child posts for the current post or a specific post
+- __Additional shortcode__: `[acordis_childposts]` prints or returns a list of child posts for the current post or a specific post
 - __Smooth Scrolling__ - Enables CSS smooth scrolling so that clicking on a link to a an achor on the page (like #Heading1) will scroll the page instead of jumping directly to it
 - __Snap Scrolling__ - The browser window "snaps" into position as the user scrolls. See below for more details.
 - __Fill on Scroll__ - Sets an item's `background-color` and `box-shadow` values transparent initially, then fills them as the page scrolls. Enable the option and then add the `.fill-on-scroll` class to the desired object. This is mostly meant for sticky header bars on web pages that can be transparent over a hero graphic, then opaque once the page scrolls.
 - __Error Logging and Display__ - Options to log PHP warnings/notices to the server's PHP error log, and/or to show them to administrators in a panel at the bottom of each page. Neither option changes PHP's runtime configuration, and visitors never see the panel.
 
-## furious_childposts shortcode options
-The `[furious_childposts]` shortcode supports the following options:
+## acordis_childposts shortcode options
+The `[acordis_childposts]` shortcode supports the following options:
 - __showheader__ - _(true/false)_ Whether to print a header above the list. Default is _false_
 - __headername__ - Text to display above the list if **showheader** is _true_. Default is _Pages_
 - __showparent__ - _(true/false)_ Show the parent page (or current page) at the top of the list. Default is _false_

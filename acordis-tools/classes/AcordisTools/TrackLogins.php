@@ -1,5 +1,5 @@
 <?php
-namespace FuriousTools;
+namespace AcordisTools;
 
 if (!defined('ABSPATH')) {exit;}
 

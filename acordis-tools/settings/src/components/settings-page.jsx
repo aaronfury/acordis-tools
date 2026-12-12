@@ -10,8 +10,8 @@ const SaveButton = ( { onClick, disabled } ) => (
 );
 
 // Passed in from PHP (Settings::enqueue_scripts): the plugin version from its header, and the roles available on this site
-const version = window.furiousToolsSettings?.version ?? '';
-const roles = window.furiousToolsSettings?.roles ?? [];
+const version = window.acordisToolsSettings?.version ?? '';
+const roles = window.acordisToolsSettings?.roles ?? [];
 
 const SettingsPage = () => {
 	const {
@@ -99,7 +99,7 @@ const SettingsPage = () => {
 
 	return (
 		<div>
-			<h1>Furious Tools Settings</h1>
+			<h1>Acordis Tools Settings</h1>
 			<VStack gap={ 4 }>
 				<Card>
 					<CardHeader>Headers and Libraries</CardHeader>
@@ -407,7 +407,7 @@ const SettingsPage = () => {
 			<VStack gap={ 1 } align="stretch">
 				<Divider />
 				<small>Version { version }</small>
-				<small>GitHub: <a href="https://github.com/aaronfury/furioustools" target="_blank" rel="noreferrer">github.com/aaronfury/furioustools</a></small>
+				<small>Website: <a href="https://acordis.co" target="_blank" rel="noreferrer">acordis.co</a></small>
 			</VStack>
 		</div>
 	);

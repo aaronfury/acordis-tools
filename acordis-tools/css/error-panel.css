@@ -1,4 +1,4 @@
-#furious-tools-errors {
+#acordis-tools-errors {
 	position: fixed;
 	bottom: 0;
 	right: 0;
@@ -13,7 +13,7 @@
 	box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
 }
 
-#furious-tools-errors summary {
+#acordis-tools-errors summary {
 	cursor: pointer;
 	padding: 6px 12px;
 	background: #d63638;
@@ -21,16 +21,16 @@
 	font-weight: 600;
 }
 
-#furious-tools-errors ol {
+#acordis-tools-errors ol {
 	margin: 0;
 	padding: 8px 12px 8px 32px;
 }
 
-#furious-tools-errors li {
+#acordis-tools-errors li {
 	margin: 0 0 6px;
 }
 
-#furious-tools-errors code {
+#acordis-tools-errors code {
 	display: block;
 	background: none;
 	color: #9ec2e6;

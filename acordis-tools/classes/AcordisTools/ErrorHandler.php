@@ -1,5 +1,5 @@
 <?php
-namespace FuriousTools;
+namespace AcordisTools;
 
 if (!defined('ABSPATH')) {exit;}
 
@@ -86,7 +86,7 @@ class ErrorHandler {
 
 	public function enqueue_style() {
 		if (!current_user_can('manage_options')) return;
-		wp_enqueue_style('furious-tools-error-panel', plugins_url('../../css/error-panel.css', __FILE__), [], FURIOUSTOOLS_VERSION);
+		wp_enqueue_style('acordis-tools-error-panel', plugins_url('../../css/error-panel.css', __FILE__), [], ACORDISTOOLS_VERSION);
 	}
 
 	public function render() {
@@ -95,7 +95,7 @@ class ErrorHandler {
 		$total = array_sum(array_column($this->errors, 'count'));
 		$root = wp_normalize_path(ABSPATH);
 ?>
-		<details id="furious-tools-errors">
+		<details id="acordis-tools-errors">
 			<summary><?php echo esc_html(sprintf('PHP errors on this page: %d', $total)); ?></summary>
 			<ol>
 			<?php foreach ($this->errors as $error) :

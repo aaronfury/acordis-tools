@@ -5,7 +5,7 @@ import './index.scss';
 
 domReady(() => {
 	const rootElement = createRoot(
-		document.getElementById( 'furious-tools-settings-root' )
+		document.getElementById( 'acordis-tools-settings-root' )
 	);
 
 	rootElement.render( <SettingsPage /> );

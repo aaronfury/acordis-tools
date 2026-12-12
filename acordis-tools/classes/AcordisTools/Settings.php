@@ -1,5 +1,5 @@
 <?php
-namespace FuriousTools;
+namespace AcordisTools;
 
 if (!defined('ABSPATH')) {exit;}
 
@@ -88,7 +88,7 @@ class Settings {
 		
 		register_setting(
 			'options',
-			'furious_tools',
+			'acordis_tools',
 			[
 				'type' => 'object',
 				'default' => $this::$defaults,
@@ -99,28 +99,28 @@ class Settings {
 
 	public function add_plugin_page() {
 		add_options_page(
-			'Furious Tools', // page_title
-			'Furious Tools', // menu_title
+			'Acordis Tools', // page_title
+			'Acordis Tools', // menu_title
 			'manage_options', // capability
-			'furious-tools', // menu_slug
+			'acordis-tools', // menu_slug
 			[$this, 'create_admin_page'], // function
 			99 // position
 		);
 	}
 
 	public function create_admin_page() {
-		echo '<div id="furious-tools-settings-root"></div>';
+		echo '<div id="acordis-tools-settings-root"></div>';
 	}
 
 	public function enqueue_scripts($admin_page) {
-		if ('settings_page_furious-tools' !== $admin_page) {
+		if ('settings_page_acordis-tools' !== $admin_page) {
 			return;
 		}
 
 		$asset_file = include(plugin_dir_path(__FILE__) . '../../settings/build/index.asset.php');
 
 		wp_enqueue_script(
-			'furious-tools-settings-script',
+			'acordis-tools-settings-script',
 			plugins_url('../../settings/build/index.js', __FILE__),
 			$asset_file['dependencies'],
 			$asset_file['version'],
@@ -133,13 +133,13 @@ class Settings {
 			$roles[] = ['value' => $slug, 'label' => translate_user_role($name)];
 		}
 		wp_add_inline_script(
-			'furious-tools-settings-script',
-			'window.furiousToolsSettings = ' . wp_json_encode(['version' => FURIOUSTOOLS_VERSION, 'roles' => $roles]) . ';',
+			'acordis-tools-settings-script',
+			'window.acordisToolsSettings = ' . wp_json_encode(['version' => ACORDISTOOLS_VERSION, 'roles' => $roles]) . ';',
 			'before'
 		);
 
 		wp_enqueue_style(
-			'furious-tools-settings-style',
+			'acordis-tools-settings-style',
 			plugins_url('../../settings/build/index.css', __FILE__),
 			array_filter(
 				$asset_file['dependencies'],
