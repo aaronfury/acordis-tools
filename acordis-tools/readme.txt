@@ -4,7 +4,7 @@ Tags: redirect, login, scrolling, tagline, shortcode
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 1.0.20261210
+Stable tag: 1.0.20261212
 License: CC0-1.0
 License URI: https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -69,6 +69,9 @@ No. Fatal errors stop the page before the panel can be drawn. WordPress's built-
 1. The Acordis Tools settings page.
 
 == Changelog ==
+
+= 1.0.20261212 =
+* Updated internal functions to align with WordPress standards and requirements.
 
 = 1.0.20261210 =
 * Renamed the plugin from Furious Tools to Acordis Tools and prepared it for the WordPress Plugin Directory. The plugin folder and slug are now `acordis-tools`. Settings saved by Furious Tools are carried over automatically.

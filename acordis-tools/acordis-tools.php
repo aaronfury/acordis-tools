@@ -3,7 +3,7 @@
 	Plugin Name: Acordis Tools
 	Plugin URI:  https://acordis.co
 	Description: This plugin offers an assortment of lightweight customization options for user experience and site functionality.
-	Version: 1.0.20261210
+	Version: 1.0.20261212
 	Requires at least: 6.4
 	Requires PHP: 7.2
 	Author: Aaron Eff, Acordis

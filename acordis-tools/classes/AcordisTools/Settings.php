@@ -92,9 +92,73 @@ class Settings {
 			[
 				'type' => 'object',
 				'default' => $this::$defaults,
+				'sanitize_callback' => [$this, 'sanitize'],
 				'show_in_rest' => ['schema' => $schema],
 			]
 		);
+	}
+
+	// Tags allowed in the custom <head> content, both when it is saved and when it is output
+	public static $head_content_allowed_html = [
+		'script' => [
+			'type' => true,
+			'src' => true,
+			'async' => true,
+			'defer' => true,
+		],
+		'style' => [
+			'type' => true,
+		],
+		'link' => [
+			'rel' => true,
+			'href' => true,
+		],
+		'meta' => [
+			'name' => true,
+			'content' => true,
+		],
+		'noscript' => [],
+		'span' => [],
+	];
+
+	/**
+	 * Sanitizes the whole settings object: unknown keys are dropped, missing keys get their defaults,
+	 * and each value is cleaned according to its type.
+	 */
+	public function sanitize($input) {
+		$input = is_array($input) ? $input : [];
+		$clean = [];
+
+		foreach (self::$defaults as $key => $default) {
+			$value = array_key_exists($key, $input) ? $input[$key] : $default;
+
+			switch ($key) {
+				case 'custom_crud':
+					$clean[$key] = wp_kses((string) $value, self::$head_content_allowed_html);
+					break;
+				case 'custom_readmore_text':
+				case 'random_tagline_list':
+					$clean[$key] = wp_kses_post((string) $value);
+					break;
+				case 'redirect_on_login_target':
+					$clean[$key] = esc_url_raw(trim((string) $value));
+					break;
+				case 'skip_homepage_target':
+					// May be a full URL or a path relative to the site
+					$clean[$key] = sanitize_text_field((string) $value);
+					break;
+				case 'snap_scrolling_offset_method':
+					$clean[$key] = in_array($value, ['none', 'scroll-padding', 'section-padding'], true) ? $value : $default;
+					break;
+				case 'hide_admin_bar_roles':
+					$clean[$key] = array_values(array_filter(array_map('sanitize_key', (array) $value)));
+					break;
+				default:
+					$clean[$key] = is_bool($default) ? rest_sanitize_boolean($value) : sanitize_text_field((string) $value);
+			}
+		}
+
+		return $clean;
 	}
 
 	public function add_plugin_page() {

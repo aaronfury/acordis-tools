@@ -39,7 +39,7 @@ const useSettings = () => {
 	const [showErrorsOnFrontend, setShowErrorsOnFrontend] = useState(false);
 
 	const [isDirty, setIsDirty] = useState(false);
-    const initialSettingsRef = useRef(null);
+	const initialSettingsRef = useRef(null);
 
 	const { createErrorNotice, createSuccessNotice } = useDispatch( noticesStore );
 	
@@ -72,7 +72,7 @@ const useSettings = () => {
 			setHideAdminBar( settings.acordis_tools.hide_admin_bar || false );
 			setHideAdminBarRoles( settings.acordis_tools.hide_admin_bar_roles || [] );
 			setRandomTagline( settings.acordis_tools.random_tagline || false );
-			setRandomTaglineBodyOnly( settings.acordis_tools.random_tagline_body_only || true );
+			setRandomTaglineBodyOnly( settings.acordis_tools.random_tagline_body_only ?? true );
 			setRandomTaglineList( settings.acordis_tools.random_tagline_list || '' );
 			setRedirectOnLogin( settings.acordis_tools.redirect_on_login || false );
 			setRedirectOnLoginTarget( settings.acordis_tools.redirect_on_login_target || '' );
@@ -108,7 +108,7 @@ const useSettings = () => {
 				hide_admin_bar: settings.acordis_tools.hide_admin_bar || false,
 				hide_admin_bar_roles: settings.acordis_tools.hide_admin_bar_roles || [],
 				random_tagline: settings.acordis_tools.random_tagline || false,
-				random_tagline_body_only: settings.acordis_tools.random_tagline_body_only || true,
+				random_tagline_body_only: settings.acordis_tools.random_tagline_body_only ?? true,
 				random_tagline_list: settings.acordis_tools.random_tagline_list || '',
 				redirect_on_login: settings.acordis_tools.redirect_on_login || false,
 				redirect_on_login_target: settings.acordis_tools.redirect_on_login_target || '',
@@ -119,88 +119,86 @@ const useSettings = () => {
 	}, [] );
 
 	// mark dirty when current values differ from initial snapshot
-    useEffect( () => {
-        if (!initialSettingsRef.current) {
-            return;
-        }
-        const current = {
-            cleanup_wp_crud: cleanupWpCrud,
-            add_custom_crud: addCustomCrud,
-            custom_crud: customCrud,
-            remove_jquery_migrate: removeJqueryMigrate,
-            track_user_last_login: trackUserLastLogin,
-            search_slug: searchSlug,
-            custom_readmore: customReadmore,
-            custom_readmore_text: customReadmoreText,
-            bypass_http_validate_url: bypassHttpValidateUrl,
-            remove_att_width: removeAttWidth,
-            style_outbound_links: styleOutboundLinks,
-            style_outbound_links_only_in_content: styleOutboundLinksOnlyInContent,
-            snap_scrolling: snapScrolling,
+	useEffect( () => {
+		if (!initialSettingsRef.current) {
+			return;
+		}
+		const current = {
+			cleanup_wp_crud: cleanupWpCrud,
+			add_custom_crud: addCustomCrud,
+			custom_crud: customCrud,
+			remove_jquery_migrate: removeJqueryMigrate,
+			track_user_last_login: trackUserLastLogin,
+			search_slug: searchSlug,
+			custom_readmore: customReadmore,
+			custom_readmore_text: customReadmoreText,
+			bypass_http_validate_url: bypassHttpValidateUrl,
+			remove_att_width: removeAttWidth,
+			style_outbound_links: styleOutboundLinks,
+			style_outbound_links_only_in_content: styleOutboundLinksOnlyInContent,
+			snap_scrolling: snapScrolling,
 			snap_scrolling_css_method: snapScrollingCssMethod,
 			snap_scrolling_force_full_pages: snapScrollingForceFullPages,
 			snap_scrolling_offset_method: snapScrollingOffsetMethod,
-            smooth_scrolling: smoothScrolling,
-            fill_on_scroll: fillOnScroll,
-            highlight_active_nav: highlightActiveNav,
-            highlight_active_nav_default_style: highlightActiveNavDefaultStyle,
-            skip_homepage: skipHomepage,
-            skip_homepage_showonce: skipHomepageShowonce,
-            skip_homepage_target: skipHomepageTarget,
-            hide_login_form: hideLoginForm,
-            hide_admin_bar: hideAdminBar,
-            hide_admin_bar_roles: hideAdminBarRoles,
-            random_tagline: randomTagline,
+			smooth_scrolling: smoothScrolling,
+			fill_on_scroll: fillOnScroll,
+			highlight_active_nav: highlightActiveNav,
+			highlight_active_nav_default_style: highlightActiveNavDefaultStyle,
+			skip_homepage: skipHomepage,
+			skip_homepage_showonce: skipHomepageShowonce,
+			skip_homepage_target: skipHomepageTarget,
+			hide_login_form: hideLoginForm,
+			hide_admin_bar: hideAdminBar,
+			hide_admin_bar_roles: hideAdminBarRoles,
+			random_tagline: randomTagline,
 			random_tagline_body_only: randomTaglineBodyOnly,
-            random_tagline_list: randomTaglineList,
-            redirect_on_login: redirectOnLogin,
-            redirect_on_login_target: redirectOnLoginTarget,
-            enable_error_logging: enableErrorLogging,
-            show_errors_on_frontend: showErrorsOnFrontend
-        };
+			random_tagline_list: randomTaglineList,
+			redirect_on_login: redirectOnLogin,
+			redirect_on_login_target: redirectOnLoginTarget,
+			enable_error_logging: enableErrorLogging,
+			show_errors_on_frontend: showErrorsOnFrontend
+		};
 
-        // simple shallow comparison via JSON; adequate for primitive values here
-        const dirty = JSON.stringify(current) !== JSON.stringify(initialSettingsRef.current);
-        setIsDirty(dirty);
-    }, [
-        cleanupWpCrud,
-        addCustomCrud,
-        customCrud,
-        removeJqueryMigrate,
-        trackUserLastLogin,
-        searchSlug,
-        customReadmore,
-        customReadmoreText,
-        bypassHttpValidateUrl,
-        removeAttWidth,
-        styleOutboundLinks,
-        styleOutboundLinksOnlyInContent,
-        snapScrolling,
+		// simple shallow comparison via JSON; adequate for primitive values here
+		const dirty = JSON.stringify(current) !== JSON.stringify(initialSettingsRef.current);
+		setIsDirty(dirty);
+	}, [
+		cleanupWpCrud,
+		addCustomCrud,
+		customCrud,
+		removeJqueryMigrate,
+		trackUserLastLogin,
+		searchSlug,
+		customReadmore,
+		customReadmoreText,
+		bypassHttpValidateUrl,
+		removeAttWidth,
+		styleOutboundLinks,
+		styleOutboundLinksOnlyInContent,
+		snapScrolling,
 		snapScrollingCssMethod,
 		snapScrollingForceFullPages,
 		snapScrollingOffsetMethod,
-        smoothScrolling,
-        fillOnScroll,
-        highlightActiveNav,
-        highlightActiveNavDefaultStyle,
-        skipHomepage,
-        skipHomepageShowonce,
-        skipHomepageTarget,
-        hideLoginForm,
-        hideAdminBar,
-        hideAdminBarRoles,
-        randomTagline,
+		smoothScrolling,
+		fillOnScroll,
+		highlightActiveNav,
+		highlightActiveNavDefaultStyle,
+		skipHomepage,
+		skipHomepageShowonce,
+		skipHomepageTarget,
+		hideLoginForm,
+		hideAdminBar,
+		hideAdminBarRoles,
+		randomTagline,
 		randomTaglineBodyOnly,
-        randomTaglineList,
-        redirectOnLogin,
-        redirectOnLoginTarget,
-        enableErrorLogging,
-        showErrorsOnFrontend
-    ] );
+		randomTaglineList,
+		redirectOnLogin,
+		redirectOnLoginTarget,
+		enableErrorLogging,
+		showErrorsOnFrontend
+	] );
 
 	const saveSettings = () => {
-		// TODO: Add validation as needed for empty text fields when their parent setting is enabled
-
 		apiFetch( {
 			path: '/wp/v2/settings',
 			method: 'POST',
@@ -243,43 +241,43 @@ const useSettings = () => {
 			}
 		} ).then( () => {
 			if (initialSettingsRef.current) {
-                initialSettingsRef.current = JSON.parse( JSON.stringify({
-                    cleanup_wp_crud: cleanupWpCrud,
-                    add_custom_crud: addCustomCrud,
-                    custom_crud: customCrud,
-                    remove_jquery_migrate: removeJqueryMigrate,
-                    track_user_last_login: trackUserLastLogin,
-                    search_slug: searchSlug,
-                    custom_readmore: customReadmore,
-                    custom_readmore_text: customReadmoreText,
-                    bypass_http_validate_url: bypassHttpValidateUrl,
-                    remove_att_width: removeAttWidth,
-                    style_outbound_links: styleOutboundLinks,
-                    style_outbound_links_only_in_content: styleOutboundLinksOnlyInContent,
-                    snap_scrolling: snapScrolling,
+				initialSettingsRef.current = JSON.parse( JSON.stringify({
+					cleanup_wp_crud: cleanupWpCrud,
+					add_custom_crud: addCustomCrud,
+					custom_crud: customCrud,
+					remove_jquery_migrate: removeJqueryMigrate,
+					track_user_last_login: trackUserLastLogin,
+					search_slug: searchSlug,
+					custom_readmore: customReadmore,
+					custom_readmore_text: customReadmoreText,
+					bypass_http_validate_url: bypassHttpValidateUrl,
+					remove_att_width: removeAttWidth,
+					style_outbound_links: styleOutboundLinks,
+					style_outbound_links_only_in_content: styleOutboundLinksOnlyInContent,
+					snap_scrolling: snapScrolling,
 					snap_scrolling_css_method: snapScrollingCssMethod,
 					snap_scrolling_force_full_pages: snapScrollingForceFullPages,
 					snap_scrolling_offset_method: snapScrollingOffsetMethod,
-                    smooth_scrolling: smoothScrolling,
-                    fill_on_scroll: fillOnScroll,
-                    highlight_active_nav: highlightActiveNav,
-                    highlight_active_nav_default_style: highlightActiveNavDefaultStyle,
-                    skip_homepage: skipHomepage,
-                    skip_homepage_showonce: skipHomepageShowonce,
-                    skip_homepage_target: skipHomepageTarget,
-                    hide_login_form: hideLoginForm,
-                    hide_admin_bar: hideAdminBar,
-                    hide_admin_bar_roles: hideAdminBarRoles,
-                    random_tagline: randomTagline,
-                    random_tagline_body_only: randomTaglineBodyOnly,
-                    random_tagline_list: randomTaglineList,
-                    redirect_on_login: redirectOnLogin,
-                    redirect_on_login_target: redirectOnLoginTarget,
-                    enable_error_logging: enableErrorLogging,
-                    show_errors_on_frontend: showErrorsOnFrontend
-                } ) );
-            }
-            setIsDirty(false);
+					smooth_scrolling: smoothScrolling,
+					fill_on_scroll: fillOnScroll,
+					highlight_active_nav: highlightActiveNav,
+					highlight_active_nav_default_style: highlightActiveNavDefaultStyle,
+					skip_homepage: skipHomepage,
+					skip_homepage_showonce: skipHomepageShowonce,
+					skip_homepage_target: skipHomepageTarget,
+					hide_login_form: hideLoginForm,
+					hide_admin_bar: hideAdminBar,
+					hide_admin_bar_roles: hideAdminBarRoles,
+					random_tagline: randomTagline,
+					random_tagline_body_only: randomTaglineBodyOnly,
+					random_tagline_list: randomTaglineList,
+					redirect_on_login: redirectOnLogin,
+					redirect_on_login_target: redirectOnLoginTarget,
+					enable_error_logging: enableErrorLogging,
+					show_errors_on_frontend: showErrorsOnFrontend
+				} ) );
+			}
+			setIsDirty(false);
 
 			createSuccessNotice( 'Settings saved successfully.', { type: 'snackbar' } );
 		} ).catch( (e) => {

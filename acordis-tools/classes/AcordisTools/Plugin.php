@@ -43,8 +43,7 @@ class Plugin {
 			add_action('template_redirect', [$this, 'load_skiphomepage']);
 		}
 
-		if ($this->options['style_outbound_links']) add_action('wp_head', [$this, 'style_outbound_links']);
-		// TODO: Add conditional for only styling links in content
+		if ($this->options['style_outbound_links']) add_action('wp_enqueue_scripts', [$this, 'style_outbound_links']);
 
 		if ( ! empty( $this->options['hide_admin_bar'] ) && ! empty( $this->options['hide_admin_bar_roles'] ) ) {
 			add_filter( 'show_admin_bar', [$this, 'hide_admin_bar'] );
@@ -130,7 +129,8 @@ class Plugin {
 		if (!$this->options['random_tagline_body_only'] || $this->_in_body) {
 			$tagline = $this->pick_random_tagline();
 			if (null !== $tagline) {
-				return $tagline;
+				// This runs after core's own esc_html on 'bloginfo', and the value is also used in attributes, so escape it here
+				return esc_html(wp_strip_all_tags($tagline));
 			}
 		}
 		return $output;
@@ -176,7 +176,7 @@ class Plugin {
 	function custom_login_redirect() {
 		$target = $this->options['redirect_on_login_target'];
 		if ($target) {
-			return $target;
+			return esc_url_raw($target);
 		} else {
 			return home_url();
 		}
@@ -185,13 +185,7 @@ class Plugin {
 	function hide_login_form() {
 		// Override hiding the login form by including the 'showloginform' parameter in the request. Only checks for presence; no data is processed.
 		if (!isset($_GET["showloginform"])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-?>
-		<style type="text/css">
-			#loginform h3.galogin-or, #loginform p:not(.galogin), #loginform div.user-pass-wrap, #login p#nav {
-				display: none;
-			}
-		</style>
-<?php
+			wp_enqueue_style('acordistools-hide-login-form', plugins_url('../../css/hide-login-form.css', __FILE__), [], ACORDISTOOLS_VERSION);
 		}
 	}
 
@@ -296,27 +290,7 @@ class Plugin {
 	function add_head_content() {
 		$head_content = $this->options['custom_crud'];
 		if ($head_content) {
-			echo "\r" . wp_kses($head_content, [
-				'script' => [
-					'type' => true,
-					'src' => true,
-					'async' => true,
-					'defer' => true,
-				],
-				'style' => [
-					'type' => true,
-				],
-				'link' => [
-					'rel' => true,
-					'href' => true,
-				],
-				'meta' => [
-					'name' => true,
-					'content' => true,
-				],
-				'noscript' => [],
-				'span' => [],
-			]) . "\r";
+			echo "\r" . wp_kses($head_content, Settings::$head_content_allowed_html) . "\r";
 		}
 	}
 
@@ -330,27 +304,30 @@ class Plugin {
 		}
 	}
 
-	// Style outbound links by echoing the custom style in the <head> of each page
+	// Style outbound links with an inline style attached to a style handle with no file of its own.
+	// The selector depends on the site URL, so it can't live in a static stylesheet.
 	function style_outbound_links() {
-		$content_only_selector = "header *, footer *, .no-outbound-style *";
-?>
-		<style type="text/css">
-			a[href]:not(
-				[href^="#"],
-				[href^="javascript:"],
-				[href^="mailto:"],
-				[href^="tel:"],
-				[href^="/"]:not([href^="//"]),
-				[href*="<?php echo esc_url(get_site_url()); ?>"]
-				<?php echo $this->options['style_outbound_links_only_in_content'] ? ',' . esc_html($content_only_selector) : '' ?>
-			)::after {
-				display: inline-block;
-				width: 0.75em;
-				padding-left: 0.1em;
-				content: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJhIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgODAwIj48ZyBpZD0iYiI+PHBhdGggZD0iTTUyNi44LDY2Ni43aC0yNTMuNWMtNDEuMiwwLTYzLjksMC04NS4zLTEwLjktMTguOS05LjYtMzQtMjQuOC00My43LTQzLjctMTAuOS0yMS40LTEwLjktNDQuMS0xMC45LTg1LjR2LTI1My4zYzAtNDEuMywwLTY0LDEwLjktODUuNCw5LjYtMTguOSwyNC44LTM0LDQzLjctNDMuNywyMS40LTEwLjksNDQuMS0xMC45LDg1LjQtMTAuOWg2MGMxOC40LDAsMzMuMywxNC45LDMzLjMsMzMuM3MtMTQuOSwzMy4zLTMzLjMsMzMuM2gtNjBjLTI4LjksMC00OCwwLTU1LjEsMy42LTYuMywzLjItMTEuMyw4LjItMTQuNiwxNC42LTMuNiw3LjEtMy42LDI2LjItMy42LDU1LjF2MjUzLjNjMCwyOC45LDAsNDgsMy42LDU1LjEsMy4yLDYuMyw4LjMsMTEuNCwxNC42LDE0LjYsNy4xLDMuNiwyNi4yLDMuNiw1NSwzLjZoMjUzLjVjMjguOCwwLDQ3LjksMCw1NS0zLjYsNi4yLTMuMiwxMS40LTguNCwxNC42LTE0LjYsMy42LTcuMSwzLjYtMjYuMiwzLjYtNTV2LTYwLjFjMC0xOC40LDE0LjktMzMuMywzMy4zLTMzLjNzMzMuMywxNC45LDMzLjMsMzMuM3Y2MC4xYzAsNDEuMiwwLDYzLjktMTAuOSw4NS4zLTkuNywxOC45LTI0LjgsMzQuMS00My43LDQzLjctMjEuNCwxMC45LTQ0LjEsMTAuOS04NS4zLDEwLjlsLjEuMVpNMzk5LjksNDMzLjNjLTguNSwwLTE3LjEtMy4zLTIzLjYtOS44LTEzLTEzLTEzLTM0LjEsMC00Ny4xbDE3Ni40LTE3Ni40aC04NS41Yy0xOCwwLTMzLjYtMTQuNy0zNC0zMi42LS40LTE4LjcsMTQuNy0zNCwzMy4zLTM0aDE4My4xYzkuNCwwLDE3LDcuNywxNywxNy4xdjE4Mi4zYzAsMTgtMTQuNywzMy42LTMyLjYsMzRzLTM0LTE0LjctMzQtMzMuM3YtODYuMmwtMTc2LjQsMTc2LjRjLTYuNSw2LjUtMTUsOS44LTIzLjYsOS44bC0uMS0uMloiLz48L2c+PC9zdmc+');
-			}
-		</style>
-<?php
+		$content_only_selector = $this->options['style_outbound_links_only_in_content'] ? ', header *, footer *, .no-outbound-style *' : '';
+		$site_url = esc_url(get_site_url());
+
+		$css = 'a[href]:not('
+			. '[href^="#"],'
+			. '[href^="javascript:"],'
+			. '[href^="mailto:"],'
+			. '[href^="tel:"],'
+			. '[href^="/"]:not([href^="//"]),'
+			. '[href*="' . $site_url . '"]'
+			. $content_only_selector
+			. ')::after {'
+			. 'display: inline-block;'
+			. 'width: 0.75em;'
+			. 'padding-left: 0.1em;'
+			. "content: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJhIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgODAwIj48ZyBpZD0iYiI+PHBhdGggZD0iTTUyNi44LDY2Ni43aC0yNTMuNWMtNDEuMiwwLTYzLjksMC04NS4zLTEwLjktMTguOS05LjYtMzQtMjQuOC00My43LTQzLjctMTAuOS0yMS40LTEwLjktNDQuMS0xMC45LTg1LjR2LTI1My4zYzAtNDEuMywwLTY0LDEwLjktODUuNCw5LjYtMTguOSwyNC44LTM0LDQzLjctNDMuNywyMS40LTEwLjksNDQuMS0xMC45LDg1LjQtMTAuOWg2MGMxOC40LDAsMzMuMywxNC45LDMzLjMsMzMuM3MtMTQuOSwzMy4zLTMzLjMsMzMuM2gtNjBjLTI4LjksMC00OCwwLTU1LjEsMy42LTYuMywzLjItMTEuMyw4LjItMTQuNiwxNC42LTMuNiw3LjEtMy42LDI2LjItMy42LDU1LjF2MjUzLjNjMCwyOC45LDAsNDgsMy42LDU1LjEsMy4yLDYuMyw4LjMsMTEuNCwxNC42LDE0LjYsNy4xLDMuNiwyNi4yLDMuNiw1NSwzLjZoMjUzLjVjMjguOCwwLDQ3LjksMCw1NS0zLjYsNi4yLTMuMiwxMS40LTguNCwxNC42LTE0LjYsMy42LTcuMSwzLjYtMjYuMiwzLjYtNTV2LTYwLjFjMC0xOC40LDE0LjktMzMuMywzMy4zLTMzLjNzMzMuMywxNC45LDMzLjMsMzMuM3Y2MC4xYzAsNDEuMiwwLDYzLjktMTAuOSw4NS4zLTkuNywxOC45LTI0LjgsMzQuMS00My43LDQzLjctMjEuNCwxMC45LTQ0LjEsMTAuOS04NS4zLDEwLjlsLjEuMVpNMzk5LjksNDMzLjNjLTguNSwwLTE3LjEtMy4zLTIzLjYtOS44LTEzLTEzLTEzLTM0LjEsMC00Ny4xbDE3Ni40LTE3Ni40aC04NS41Yy0xOCwwLTMzLjYtMTQuNy0zNC0zMi42LS40LTE4LjcsMTQuNy0zNCwzMy4zLTM0aDE4My4xYzkuNCwwLDE3LDcuNywxNywxNy4xdjE4Mi4zYzAsMTgtMTQuNywzMy42LTMyLjYsMzRzLTM0LTE0LjctMzQtMzMuM3YtODYuMmwtMTc2LjQsMTc2LjRjLTYuNSw2LjUtMTUsOS44LTIzLjYsOS44bC0uMS0uMloiLz48L2c+PC9zdmc+');"
+			. '}';
+
+		wp_register_style('acordistools-outbound-links', false, [], ACORDISTOOLS_VERSION);
+		wp_enqueue_style('acordistools-outbound-links');
+		wp_add_inline_style('acordistools-outbound-links', $css);
 	}
 
 	// Makes the search results show under a "Search" slug
@@ -365,7 +342,7 @@ class Plugin {
 
 	// Change the "Read More" behavior on excerpts
 	function new_excerpt_more($more) {
-		return $this->custom_readmore_text;
+		return wp_kses_post($this->custom_readmore_text);
 	}
 	
 	// Remove the hard-coded width on attachment containers
@@ -385,8 +362,6 @@ class Plugin {
 
 	// Create a shortcode to list child pages (or CPTs)
 	function get_child_posts($atts = []) {
-		global $post;
-
 		// normalize attribute keys, lowercase
 		$atts = array_change_key_case((array)$atts, CASE_LOWER);
 
@@ -398,7 +373,7 @@ class Plugin {
 				'headername' => 'Pages',
 				'posttype' => 'page',
 				'wrapinul' => true,
-				'postid' => $post->ID,
+				'postid' => get_the_ID(),
 				'showauthor' => false,
 				'exclude' => null,
 				'render' => true
@@ -407,8 +382,13 @@ class Plugin {
 		);
 		$atts['showheader'] = filter_var($atts['showheader'], FILTER_VALIDATE_BOOLEAN);
 		$atts['wrapinul'] = filter_var($atts['wrapinul'], FILTER_VALIDATE_BOOLEAN);
+		$atts['postid'] = absint($atts['postid']);
+		$atts['posttype'] = sanitize_key($atts['posttype']);
 		if ($atts['exclude'] && !is_array($atts['exclude'])) :
 			$atts['exclude'] = [ $atts['exclude'] ];
+		endif;
+		if ($atts['exclude']) :
+			$atts['exclude'] = array_map('absint', $atts['exclude']);
 		endif;
 		
 		$return = '';
@@ -445,7 +425,7 @@ class Plugin {
 				$qrychildren = wp_list_pages(array(
 					'child_of' => $atts['postid'],
 					'echo' => false,
-					'title_li' => ($atts['showheader'] ? $atts['headername'] : '')
+					'title_li' => ($atts['showheader'] ? esc_html($atts['headername']) : '')
 				));
 
 				return ($atts['wrapinul'] ? '<ul>' : '') . ($atts['showparent'] ? '<li><a href="' . esc_url(get_the_permalink($atts['postid'])) . '">' . esc_html(get_the_title($atts['postid'])) . '</a>' : '') . $qrychildren . ($atts['wrapinul'] ? '</ul>' : '');

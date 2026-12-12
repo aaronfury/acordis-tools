@@ -33,28 +33,13 @@ class Migrator {
 	];
 
 	function __construct() {
-		$this->old_options = get_options([
-			'furious_add_custom_crud',
-			'furious_bypass_http_validate_url',
-			'furious_cleanup_wp_crud',
-			'furious_custom_crud',
-			'furious_custom_readmore_text',
-			'furious_custom_readmore_enabled',
-			'furious_hide_admin_bar',
-			'furious_hide_login_form',
-			'furious_random_tagline_enabled',
-			'furious_random_tagline_list',
-			'furious_redirect_on_login_target',
-			'furious_redirect_on_login',
-			'furious_remove_att_width',
-			'furious_remove_jquery_migrate',
-			'furious_search_slug',
-			'furious_skip_homepage_enabled',
-			'furious_skip_homepage_showonce',
-			'furious_skip_homepage_target',
-			'furious_style_outbound_links',
-			'furious_track_user_last_login',
-		]);
+		$this->old_options = [];
+		foreach (array_keys($this->options_map) as $old_key) {
+			$value = get_option($old_key, null);
+			if (null !== $value) {
+				$this->old_options[$old_key] = $value;
+			}
+		}
 
 		// Carry over settings saved under the plugin's former name; anything already saved under the current name wins
 		$this->new_options = array_merge(

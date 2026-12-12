@@ -1,0 +1,6 @@
+#loginform h3.galogin-or,
+#loginform p:not(.galogin),
+#loginform div.user-pass-wrap,
+#login p#nav {
+	display: none;
+}
