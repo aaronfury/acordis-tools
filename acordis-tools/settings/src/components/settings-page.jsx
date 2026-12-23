@@ -67,6 +67,16 @@ const SettingsPage = () => {
 		setSkipHomepageShowonce,
 		skipHomepageTarget,
 		setSkipHomepageTarget,
+		jumpToAnchor,
+		setJumpToAnchor,
+		jumpToAnchorTarget,
+		setJumpToAnchorTarget,
+		jumpToAnchorOnlySubsequent,
+		setJumpToAnchorOnlySubsequent,
+		jumpToAnchorAnimate,
+		setJumpToAnchorAnimate,
+		swapContent,
+		setSwapContent,
 		redirectOnLogin,
 		setRedirectOnLogin,
 		redirectOnLoginTarget,
@@ -392,6 +402,54 @@ const SettingsPage = () => {
 								/>
 							</>
 						) }
+					</CardBody>
+				</Card>
+				<Card>
+					<CardHeader>Jump to Anchor Settings</CardHeader>
+					<CardBody>
+						<CheckboxControl
+							label="Enable Jump to Anchor"
+							checked={ jumpToAnchor }
+							onChange={ ( value ) => setJumpToAnchor( value ) }
+							help="Automatically scrolls to a specific element when a page loads. Applies to every page that contains the element, unless the URL already points to another anchor."
+						/>
+						{ jumpToAnchor && (
+							<>
+								<TextControl
+									label="Element ID"
+									value={ jumpToAnchorTarget }
+									onChange={ ( value ) => setJumpToAnchorTarget( value ) }
+									help="The ID of the element to scroll to, such as 'main-content'. In the block editor, this is the 'HTML anchor' in a block's Advanced settings."
+									__next40pxDefaultSize
+									className='left-indent'
+								/>
+								<CheckboxControl
+									label="Only on Subsequent Visits"
+									checked={ jumpToAnchorOnlySubsequent }
+									onChange={ ( value ) => setJumpToAnchorOnlySubsequent( value ) }
+									help="Shows the page from the top on the first visit, then jumps each time after that. Visits are tracked separately for each page with a cookie that lasts up to 30 days (7 days in Safari)."
+									className='left-indent'
+								/>
+								<CheckboxControl
+									label="Animate the Scroll"
+									checked={ jumpToAnchorAnimate }
+									onChange={ ( value ) => setJumpToAnchorAnimate( value ) }
+									help="Scrolls smoothly to the element instead of jumping straight to it. Visitors who prefer reduced motion always get the jump."
+									className='left-indent'
+								/>
+							</>
+						) }
+					</CardBody>
+				</Card>
+				<Card>
+					<CardHeader>Swap Content Settings</CardHeader>
+					<CardBody>
+						<CheckboxControl
+							label="Swap Content on Subsequent Visits"
+							checked={ swapContent }
+							onChange={ ( value ) => setSwapContent( value ) }
+							help="Inside an element with the '.swap-container' class, direct children with the '.swap-first-time' class are shown on a visitor's first visit to the page, and those with the '.swap-other-times' class are shown on later visits. Other children are always shown. Visits are tracked separately for each page with a cookie that lasts up to 30 days (7 days in Safari)."
+						/>
 					</CardBody>
 				</Card>
 			</VStack>

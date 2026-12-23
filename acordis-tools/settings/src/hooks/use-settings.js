@@ -27,6 +27,11 @@ const useSettings = () => {
 	const [skipHomepage, setSkipHomepage] = useState(false);
 	const [skipHomepageShowonce, setSkipHomepageShowonce] = useState(false);
 	const [skipHomepageTarget, setSkipHomepageTarget] = useState('');
+	const [jumpToAnchor, setJumpToAnchor] = useState(false);
+	const [jumpToAnchorTarget, setJumpToAnchorTarget] = useState('');
+	const [jumpToAnchorOnlySubsequent, setJumpToAnchorOnlySubsequent] = useState(false);
+	const [jumpToAnchorAnimate, setJumpToAnchorAnimate] = useState(false);
+	const [swapContent, setSwapContent] = useState(false);
 	const [hideLoginForm, setHideLoginForm] = useState(false);
 	const [hideAdminBar, setHideAdminBar] = useState(false);
 	const [hideAdminBarRoles, setHideAdminBarRoles] = useState([]);
@@ -68,6 +73,11 @@ const useSettings = () => {
 			setSkipHomepage( settings.acordis_tools.skip_homepage || false );
 			setSkipHomepageShowonce( settings.acordis_tools.skip_homepage_showonce || false );
 			setSkipHomepageTarget( settings.acordis_tools.skip_homepage_target || '' );
+			setJumpToAnchor( settings.acordis_tools.jump_to_anchor || false );
+			setJumpToAnchorTarget( settings.acordis_tools.jump_to_anchor_target || '' );
+			setJumpToAnchorOnlySubsequent( settings.acordis_tools.jump_to_anchor_only_subsequent || false );
+			setJumpToAnchorAnimate( settings.acordis_tools.jump_to_anchor_animate || false );
+			setSwapContent( settings.acordis_tools.swap_content || false );
 			setHideLoginForm( settings.acordis_tools.hide_login_form || false );
 			setHideAdminBar( settings.acordis_tools.hide_admin_bar || false );
 			setHideAdminBarRoles( settings.acordis_tools.hide_admin_bar_roles || [] );
@@ -104,6 +114,11 @@ const useSettings = () => {
 				skip_homepage: settings.acordis_tools.skip_homepage || false,
 				skip_homepage_showonce: settings.acordis_tools.skip_homepage_showonce || false,
 				skip_homepage_target: settings.acordis_tools.skip_homepage_target || '',
+				jump_to_anchor: settings.acordis_tools.jump_to_anchor || false,
+				jump_to_anchor_target: settings.acordis_tools.jump_to_anchor_target || '',
+				jump_to_anchor_only_subsequent: settings.acordis_tools.jump_to_anchor_only_subsequent || false,
+				jump_to_anchor_animate: settings.acordis_tools.jump_to_anchor_animate || false,
+				swap_content: settings.acordis_tools.swap_content || false,
 				hide_login_form: settings.acordis_tools.hide_login_form || false,
 				hide_admin_bar: settings.acordis_tools.hide_admin_bar || false,
 				hide_admin_bar_roles: settings.acordis_tools.hide_admin_bar_roles || [],
@@ -147,6 +162,11 @@ const useSettings = () => {
 			skip_homepage: skipHomepage,
 			skip_homepage_showonce: skipHomepageShowonce,
 			skip_homepage_target: skipHomepageTarget,
+			jump_to_anchor: jumpToAnchor,
+			jump_to_anchor_target: jumpToAnchorTarget,
+			jump_to_anchor_only_subsequent: jumpToAnchorOnlySubsequent,
+			jump_to_anchor_animate: jumpToAnchorAnimate,
+			swap_content: swapContent,
 			hide_login_form: hideLoginForm,
 			hide_admin_bar: hideAdminBar,
 			hide_admin_bar_roles: hideAdminBarRoles,
@@ -186,6 +206,11 @@ const useSettings = () => {
 		skipHomepage,
 		skipHomepageShowonce,
 		skipHomepageTarget,
+		jumpToAnchor,
+		jumpToAnchorTarget,
+		jumpToAnchorOnlySubsequent,
+		jumpToAnchorAnimate,
+		swapContent,
 		hideLoginForm,
 		hideAdminBar,
 		hideAdminBarRoles,
@@ -227,6 +252,11 @@ const useSettings = () => {
 					skip_homepage: skipHomepage,
 					skip_homepage_showonce: skipHomepageShowonce,
 					skip_homepage_target: skipHomepageTarget,
+					jump_to_anchor: jumpToAnchor,
+					jump_to_anchor_target: jumpToAnchorTarget,
+					jump_to_anchor_only_subsequent: jumpToAnchorOnlySubsequent,
+					jump_to_anchor_animate: jumpToAnchorAnimate,
+					swap_content: swapContent,
 					hide_login_form: hideLoginForm,
 					hide_admin_bar: hideAdminBar,
 					hide_admin_bar_roles: hideAdminBarRoles,
@@ -265,6 +295,11 @@ const useSettings = () => {
 					skip_homepage: skipHomepage,
 					skip_homepage_showonce: skipHomepageShowonce,
 					skip_homepage_target: skipHomepageTarget,
+					jump_to_anchor: jumpToAnchor,
+					jump_to_anchor_target: jumpToAnchorTarget,
+					jump_to_anchor_only_subsequent: jumpToAnchorOnlySubsequent,
+					jump_to_anchor_animate: jumpToAnchorAnimate,
+					swap_content: swapContent,
 					hide_login_form: hideLoginForm,
 					hide_admin_bar: hideAdminBar,
 					hide_admin_bar_roles: hideAdminBarRoles,
@@ -332,6 +367,16 @@ const useSettings = () => {
 		setSkipHomepageShowonce,
 		skipHomepageTarget,
 		setSkipHomepageTarget,
+		jumpToAnchor,
+		setJumpToAnchor,
+		jumpToAnchorTarget,
+		setJumpToAnchorTarget,
+		jumpToAnchorOnlySubsequent,
+		setJumpToAnchorOnlySubsequent,
+		jumpToAnchorAnimate,
+		setJumpToAnchorAnimate,
+		swapContent,
+		setSwapContent,
 		redirectOnLogin,
 		setRedirectOnLogin,
 		redirectOnLoginTarget,

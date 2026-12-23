@@ -4,7 +4,7 @@ Tags: redirect, login, scrolling, tagline, shortcode
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 1.0.20261212
+Stable tag: 1.0.20261223
 License: CC0-1.0
 License URI: https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -28,6 +28,8 @@ Acordis Tools is a collection of small tweaks and features for WordPress, gather
 * Smooth scrolling for anchor links
 * Snap scrolling between page sections
 * "Fill on scroll": fade in the background and shadow of an element (such as a sticky header over a hero image) as the page scrolls
+* Jump to a specific element when a page loads, either always or only on subsequent visits
+* Swap content on subsequent visits: show one version of a section the first time someone visits a page, and another version after that
 * Highlight the navigation link for the section currently in view on single-page sites
 * Show a random tagline from your own list on each page load
 * Custom "Read more" text for excerpts (classic themes)
@@ -64,11 +66,24 @@ To the server's PHP error log, wherever PHP's `error_log` setting points. If PHP
 
 No. Fatal errors stop the page before the panel can be drawn. WordPress's built-in recovery mode handles those and emails the site administrator.
 
+= How do I set up swapped content? =
+
+Turn on "Swap Content on Subsequent Visits", then add the class `swap-container` to a parent element, such as a Group block. Directly inside it, add `swap-first-time` to the content for first visits and `swap-other-times` to the content for later visits. Anything else in the container is always shown.
+
+= How are subsequent visits tracked? =
+
+"Jump to Anchor" and "Swap Content" remember each page separately, using a cookie set in the visitor's browser. Any later load of the same page counts as a subsequent visit, including a refresh. The cookie lasts 30 days from the most recent visit, but Safari limits it to 7 days. Both features work with page caching. If an optimization plugin delays JavaScript, exclude `acordistools-visits` and `acordistools-jump-to-anchor` from the delay.
+
 == Screenshots ==
 
 1. The Acordis Tools settings page.
 
 == Changelog ==
+
+= 1.0.20261223 =
+* Added "Jump to Anchor", which scrolls to a specific element when a page loads, on every visit or only on subsequent visits.
+* Added "Swap Content on Subsequent Visits", which shows different content on a visitor's first and later visits to a page.
+* Fixed "Remove jQuery Migrate", which had no effect.
 
 = 1.0.20261212 =
 * Updated internal functions to align with WordPress standards and requirements.

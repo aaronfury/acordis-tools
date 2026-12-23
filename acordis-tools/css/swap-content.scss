@@ -1,0 +1,16 @@
+// The script in the <head> adds .acordistools-return-visit before the page is drawn, so only the right version ever shows.
+// Without scripting the class is never added, which leaves the first-time version visible.
+// Classic themes wrap the contents of a Group block in an inner container, so that is looked through as well.
+html.acordistools-return-visit {
+	.swap-container > .swap-first-time,
+	.swap-container > .wp-block-group__inner-container > .swap-first-time {
+		display: none !important;
+	}
+}
+
+html:not(.acordistools-return-visit) {
+	.swap-container > .swap-other-times,
+	.swap-container > .wp-block-group__inner-container > .swap-other-times {
+		display: none !important;
+	}
+}

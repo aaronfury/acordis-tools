@@ -28,6 +28,11 @@ class Settings {
 		'skip_homepage' => false,
 		'skip_homepage_showonce' => false,
 		'skip_homepage_target' => '',
+		'jump_to_anchor' => false,
+		'jump_to_anchor_target' => '',
+		'jump_to_anchor_only_subsequent' => false,
+		'jump_to_anchor_animate' => false,
+		'swap_content' => false,
 		'random_tagline' => false,
 		'random_tagline_body_only' => true,
 		'random_tagline_list' => '',
@@ -73,6 +78,11 @@ class Settings {
 				'skip_homepage' => ['type' => 'boolean'],
 				'skip_homepage_showonce' => ['type' => 'boolean'],
 				'skip_homepage_target' => ['type' => 'string'],
+				'jump_to_anchor' => ['type' => 'boolean'],
+				'jump_to_anchor_target' => ['type' => 'string'],
+				'jump_to_anchor_only_subsequent' => ['type' => 'boolean'],
+				'jump_to_anchor_animate' => ['type' => 'boolean'],
+				'swap_content' => ['type' => 'boolean'],
 				'random_tagline' => ['type' => 'boolean'],
 				'random_tagline_body_only' => ['type' => 'boolean'],
 				'random_tagline_list' => ['type' => 'string'],
@@ -146,6 +156,10 @@ class Settings {
 				case 'skip_homepage_target':
 					// May be a full URL or a path relative to the site
 					$clean[$key] = sanitize_text_field((string) $value);
+					break;
+				case 'jump_to_anchor_target':
+					// An element ID; accept it with or without the leading "#"
+					$clean[$key] = ltrim(sanitize_text_field((string) $value), '# ');
 					break;
 				case 'snap_scrolling_offset_method':
 					$clean[$key] = in_array($value, ['none', 'scroll-padding', 'section-padding'], true) ? $value : $default;

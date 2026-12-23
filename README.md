@@ -8,6 +8,8 @@ A WordPress Plugin to add some light functionality and customization to WordPres
 ## Features
 - __Style external links__ - Option to append a small icon after text that is linked to another site/domain, so users know they are leaving your site.
 - __Skip the home page__ - Options to show the home page only once (or never), and redirect to a different page on subsequent visits. Requires Javascript to work best (i.e. if the user clicks a link to the homepage somewhere on the site, JS removes the cookie so that they won't automatically be redirected on that click.)
+- __Jump to anchor__ - Automatically scroll to the element with a specific ID when a page loads, either on every visit or only on subsequent visits to that page.
+- __Swap content on subsequent visits__ - Show different content on the first visit to a page than on later visits. See below for more details.
 - __Redirect on login__ - Option to redirect users to a page other than the WordPress Dashboard upon login
 - __Hide login form__ - Hide the username/password fields on the WordPress login page to reduce confusion when using a third-party SSO plugin. When enabled, can be overridden by appending '?showloginform' to the wp-login.php URL.
 - __Hide admin bar__ - Hide the WordPress Admin Bar for specific roles.
@@ -36,6 +38,15 @@ The `[acordis_childposts]` shortcode supports the following options:
 - __showauthor__ - Whether to show the author info. Default is _false_
 - __exclude__ - An array of post IDs to exclude from the list
 - __render__ - Whether to print the list to the rendered page. Why wouldn't you do this with a shortcode? Who knows! But this plugin gives you options, baby.
+
+## Swap content
+Enable the option, then add these classes:
+- Group (with extra class `.swap-container`)
+	- Any block (with extra class `.swap-first-time`) - shown on the first visit to the page
+	- Any block (with extra class `.swap-other-times`) - shown on every later visit
+	- Other blocks - always shown
+
+The swapped elements must be direct children of the container. Visits are tracked separately for each page with a cookie that is set by Javascript, so the feature works with page caching. The cookie lasts 30 days from the last visit (Safari limits it to 7).
 
 ## Snap Scrolling
 Snap scrolling uses native CSS tools with a small Javascript to create a simple snapping effect; as the user scrolls the page, the scrolling will automatically advance to the next "snap" point. In some cases, this feature works well; other times, it's very finicky. Some advanced themes like Elementor offer more robust implementations of this. This plugin also only supports vertical snap scrolling, not horizontal.

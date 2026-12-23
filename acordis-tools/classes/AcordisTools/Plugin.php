@@ -120,6 +120,58 @@ class Plugin {
 				}
 			} );
 		}
+
+		// Added after snap scrolling, which has to set up its container before anything can be scrolled into view
+		if ( ! empty( $this->options['swap_content'] ) || $this->get_jump_target() ) {
+			add_action( 'wp_enqueue_scripts', [$this, 'enqueue_visit_features'] );
+		}
+	}
+
+	private function get_jump_target() {
+		return empty( $this->options['jump_to_anchor'] ) ? '' : ( $this->options['jump_to_anchor_target'] ?? '' );
+	}
+
+	// "Jump to anchor" and "Swap content". Everything that depends on the visitor happens in the browser, so pages stay cacheable.
+	function enqueue_visit_features() {
+		// Keep all content visible and in place while it is being edited. Only checks for presence; no data is processed.
+		if ( is_customize_preview() || isset( $_GET['elementor-preview'] ) ) return; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		$swap = ! empty( $this->options['swap_content'] );
+		$anchor = $this->get_jump_target();
+		$only_subsequent = ! empty( $this->options['jump_to_anchor_only_subsequent'] );
+
+		if ( $swap || $only_subsequent ) {
+			$this->enqueue_visits( $swap, $only_subsequent ? $anchor : '' );
+		}
+
+		if ( $swap ) {
+			wp_enqueue_style( 'acordistools-swap-content', plugins_url( '../../css/swap-content.css', __FILE__ ), [], ACORDISTOOLS_VERSION );
+		}
+
+		if ( $anchor ) {
+			wp_enqueue_script( 'acordistools-jump-to-anchor', plugins_url( '../../js/jump-to-anchor.js', __FILE__ ), [], ACORDISTOOLS_VERSION, true );
+			wp_add_inline_script( 'acordistools-jump-to-anchor', 'window.acordisToolsJump = ' . wp_json_encode( [
+				'anchor' => $anchor,
+				'onlySubsequent' => $only_subsequent,
+				'animate' => ! empty( $this->options['jump_to_anchor_animate'] ),
+			] ) . ';', 'before' );
+		}
+	}
+
+	// Tells first visits to a page from later ones. Printed inline in the <head>, on a script handle with no file of its own,
+	// so the result is known before the page is drawn and swapped content doesn't flash.
+	private function enqueue_visits( $swap, $anchor ) {
+		// Pages are told apart by their path, but with plain permalinks ("/?page_id=5") they all share one
+		$cookie_name = 'acordistools_seen' . ( get_option( 'permalink_structure' ) ? '' : '_' . get_queried_object_id() );
+
+		wp_register_script( 'acordistools-visits', false, [], ACORDISTOOLS_VERSION, false );
+		wp_enqueue_script( 'acordistools-visits' );
+		wp_add_inline_script( 'acordistools-visits', 'window.acordisToolsVisits = ' . wp_json_encode( [
+			'cookieName' => $cookie_name,
+			'swap' => $swap,
+			'anchor' => $anchor,
+		] ) . ';' );
+		wp_add_inline_script( 'acordistools-visits', file_get_contents( __DIR__ . '/../../js/visits.js' ) );
 	}
 
 	function get_random_tagline($output, $show = null) {
@@ -299,7 +351,7 @@ class Plugin {
 		if (! is_admin() && isset($scripts->registered['jquery'])) {
 			$script = $scripts->registered['jquery'];
 			if ($script->deps) { 
-				$script->deps = array_diff($script->deps, ['jquery-Migrate']);
+				$script->deps = array_diff($script->deps, ['jquery-migrate']);
 			}
 		}
 	}
